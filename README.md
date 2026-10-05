@@ -3,6 +3,9 @@
 [![CI](https://github.com/Harsh-ryUk/OptiTrade-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Harsh-ryUk/OptiTrade-Engine/actions/workflows/ci.yml)
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![Tests](https://img.shields.io/badge/tests-661%20cases-brightgreen)
+![Real data](https://img.shields.io/badge/real%20Nasdaq%20data-268.7M%20messages-blue)
+![Replay](https://img.shields.io/badge/feed%20replay-5.2M%20msg%2Fs-blue)
 
 A deterministic, allocation-free **trading client** in modern C++20. It consumes the real Nasdaq market data
 protocol (ITCH 5.0 over MoldUDP64), maintains full-depth order books, runs strategies against them, applies
@@ -15,9 +18,24 @@ capture/replay and a backtester let you test everything without a market connect
   proves message processing allocates nothing ([design](docs/DESIGN.md)).
 * **Deterministic.** Integer arithmetic only. A full backtest produces the same digest on macOS (Apple clang),
   Linux gcc and Linux clang, and the repository tests that.
-* **Heavily verified.** About 37 test programs, differential and model-based tests, fuzzing, sanitizers
-  ([testing](docs/TESTING.md)).
+* **Heavily verified.** 661 test cases in 37 programs, differential and model-based tests, 4 fuzz targets,
+  ASan/UBSan/TSan ([testing](docs/TESTING.md)).
 * **Header-only, no dependencies** beyond the C++ standard library and POSIX sockets.
+
+## At a glance
+
+| | |
+|---|---|
+| **Real market data replayed** | 268,744,780 Nasdaq messages (one full trading day, 8,906 instruments) |
+| **Real-data correctness** | 0 decode errors, 0 unknown orders, 0 duplicates, **0 live orders at the close** |
+| **Feed replay** | **5.2 M messages/s** over the whole day with disk reads, **6.8 M/s** in memory |
+| **Engine processing** | **70 to 82 ns** per message (book update, strategy, risk, order) |
+| **Whole-day backtest** | 208 to 254 s per strategy through the full pipeline, 3 to 3.5 GB |
+| **Tests** | **661 test cases**, 37 programs; 21.7 k lines of tests for 7.2 k lines of code |
+| **Verification** | 8 CI jobs: gcc, clang, macOS, ASan+UBSan, TSan, fuzzing, cross-compiler determinism |
+| **Defects fixed** | 12 found by independent review and real data, each with a regression test |
+
+Every table, the command that reproduces it and what is **not** measured: [docs/METRICS.md](docs/METRICS.md).
 
 ## Quick start
 
@@ -89,6 +107,8 @@ order books): 5.2 M messages/s over the whole day including disk reads, and 6.4 
 memory ([details](docs/BENCHMARKING.md#feed-replay-throughput-ot_replay_bench)). A profile-guided pass raised these from
 3.7 and 4.6 M messages/s.
 
+![Replay speedup](docs/img/replay_speedup.png)
+
 ![Latency](docs/img/latency.png)
 
 **Backtests** on the synthetic market (seed 42, 8 symbols, 200 000 messages, 50 µs latency each way). They
@@ -123,6 +143,8 @@ The order book the engine maintains for one instrument (synthetic market):
 The tools were run on Nasdaq's public sample file for 30 December 2019 (`12302019.NASDAQ_ITCH50.gz`,
 8.25 GB uncompressed, **268 744 780 messages, 8 906 instruments**). Raw output is in
 [`results/real_data_nasdaq_2019-12-30.txt`](results/real_data_nasdaq_2019-12-30.txt).
+
+![Real trading day](docs/img/real_day.png)
 
 * **Decoder and order books:** zero decode errors, zero unknown orders, zero duplicates, zero invalid updates,
   and **zero live orders at the end of the day**: every order the feed added was later cancelled, deleted or
@@ -163,6 +185,8 @@ Independent review passes found and fixed real defects in the order manager and 
 has a regression test. Details and the list of what is **not** covered are in
 [docs/TESTING.md](docs/TESTING.md).
 
+![Codebase and tests](docs/img/codebase.png)
+
 ## Limitations
 
 * The exchange simulator is an approximation (displayed liquidity, no market impact, conservative queue
@@ -176,7 +200,7 @@ has a regression test. Details and the list of what is **not** covered are in
 ```
 include/optitrade/   the engine (header-only)
 apps/                command line tools and benchmarks (ot_*.cpp)
-tools/               plotting scripts for the charts above
+tools/               scripts that build the charts and code metrics from the repo and results
 tests/               unit, differential, model-based, property and concurrency tests
 fuzz/                libFuzzer targets
 docs/                design, protocols, testing, benchmarking
