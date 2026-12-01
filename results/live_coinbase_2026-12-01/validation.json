@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "model": "Python Decimal + dictionary, independent of C++ book/parser",
+  "product": "BTC-USD",
+  "expected": {
+    "book_digest": "f7e68377cd36c30a",
+    "bid_depth": 12384,
+    "ask_depth": 25338,
+    "snapshots": 1,
+    "batches": 314,
+    "level_updates": 5090,
+    "heartbeats": 18
+  },
+  "displayed_rows_match": true,
+  "full_depth_digest_matches": true,
+  "files": {
+    "build/coinbase-final-feed.jsonl": {
+      "bytes": 1186731,
+      "sha256": "3b770753451b2ff1b73d8378306c62b38b4d0f7deedbda3255fae608b6a1a90c"
+    },
+    "build/coinbase-final-session.jsonl": {
+      "bytes": 211398,
+      "sha256": "8e7d670bab805efee8c7653da08b993d085d6f2a20e60edcffed2ba566588c28"
+    },
+    "build/coinbase-final-replay.jsonl": {
+      "bytes": 227631,
+      "sha256": "6196ee4b8a0beea564a6dd8f0d7359ace2c85ea90151e917cfaa34a5538d6f33"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+Internal ctest changing into directory: /Users/aaa/optitrade engine/build/live-asan
+Test project /Users/aaa/optitrade engine/build/live-asan
+    Start 22: test_live_book
+1/3 Test #22: test_live_book ...................   Passed    0.44 sec
+    Start 41: test_coinbase
+2/3 Test #41: test_coinbase ....................   Passed    0.51 sec
+    Start 42: live_replay_smoke
+3/3 Test #42: live_replay_smoke ................   Passed    0.31 sec
+
+100% tests passed, 0 tests failed out of 3
+
+Total Test time (real) =   1.26 sec

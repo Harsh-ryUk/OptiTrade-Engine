@@ -17,6 +17,13 @@
       "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
     },
     {
+      "name": "live",
+      "displayName": "Live crypto viewer (Release)",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build/live",
+      "cacheVariables": { "OPTITRADE_BUILD_LIVE": "ON" }
+    },
+    {
       "name": "asan",
       "displayName": "AddressSanitizer + UBSan",
       "inherits": "dev",
@@ -50,6 +57,7 @@
   "buildPresets": [
     { "name": "dev", "configurePreset": "dev" },
     { "name": "release", "configurePreset": "release" },
+    { "name": "live", "configurePreset": "live" },
     { "name": "asan", "configurePreset": "asan" },
     { "name": "tsan", "configurePreset": "tsan" },
     { "name": "fuzz", "configurePreset": "fuzz" }
@@ -57,6 +65,7 @@
   "testPresets": [
     { "name": "dev", "configurePreset": "dev", "output": { "outputOnFailure": true } },
     { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } },
+    { "name": "live", "configurePreset": "live", "output": { "outputOnFailure": true } },
     { "name": "asan", "configurePreset": "asan", "output": { "outputOnFailure": true } },
     { "name": "tsan", "configurePreset": "tsan", "output": { "outputOnFailure": true } }
   ]

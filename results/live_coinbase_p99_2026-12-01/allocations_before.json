@@ -1,0 +1,8 @@
+{
+  "batches": 314,
+  "book_digest_decimal": 17863109522578916106,
+  "mean_allocated_bytes_per_batch": 6156.452229299363,
+  "mean_allocations_per_batch": 150.20700636942675,
+  "p50_allocations_per_batch": 113,
+  "p99_allocations_per_batch": 662
+}

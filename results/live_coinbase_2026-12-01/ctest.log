@@ -1,0 +1,89 @@
+Test project /Users/aaa/optitrade engine/build/live
+      Start  1: test_backtest
+ 1/42 Test  #1: test_backtest ..........................   Passed    0.05 sec
+      Start  2: test_book_completeness
+ 2/42 Test  #2: test_book_completeness .................   Passed    0.11 sec
+      Start  3: test_book_differential
+ 3/42 Test  #3: test_book_differential .................   Passed    1.19 sec
+      Start  4: test_book_fuzz_smoke
+ 4/42 Test  #4: test_book_fuzz_smoke ...................   Passed    0.24 sec
+      Start  5: test_book_ladder_window
+ 5/42 Test  #5: test_book_ladder_window ................   Passed    0.25 sec
+      Start  6: test_book_prefetch
+ 6/42 Test  #6: test_book_prefetch .....................   Passed    0.02 sec
+      Start  7: test_capture
+ 7/42 Test  #7: test_capture ...........................   Passed    0.03 sec
+      Start  8: test_core_digest
+ 8/42 Test  #8: test_core_digest .......................   Passed    0.00 sec
+      Start  9: test_core_endian
+ 9/42 Test  #9: test_core_endian .......................   Passed    0.00 sec
+      Start 10: test_core_flat_hash_map
+10/42 Test #10: test_core_flat_hash_map ................   Passed    0.09 sec
+      Start 11: test_core_flat_hash_map_differential
+11/42 Test #11: test_core_flat_hash_map_differential ...   Passed    0.07 sec
+      Start 12: test_core_rng
+12/42 Test #12: test_core_rng ..........................   Passed    0.02 sec
+      Start 13: test_core_slab_pool
+13/42 Test #13: test_core_slab_pool ....................   Passed    0.00 sec
+      Start 14: test_core_spsc_ring
+14/42 Test #14: test_core_spsc_ring ....................   Passed    0.53 sec
+      Start 15: test_core_types
+15/42 Test #15: test_core_types ........................   Passed    0.00 sec
+      Start 16: test_determinism
+16/42 Test #16: test_determinism .......................   Passed    0.13 sec
+      Start 17: test_engine
+17/42 Test #17: test_engine ............................   Passed    0.05 sec
+      Start 18: test_exchange_sim
+18/42 Test #18: test_exchange_sim ......................   Passed    0.02 sec
+      Start 19: test_itch_fuzz_smoke
+19/42 Test #19: test_itch_fuzz_smoke ...................   Passed    0.09 sec
+      Start 20: test_itch_messages
+20/42 Test #20: test_itch_messages .....................   Passed    0.01 sec
+      Start 21: test_itch_stream
+21/42 Test #21: test_itch_stream .......................   Passed    0.02 sec
+      Start 22: test_live_book
+22/42 Test #22: test_live_book .........................   Passed    0.10 sec
+      Start 23: test_market_books
+23/42 Test #23: test_market_books ......................   Passed    0.01 sec
+      Start 24: test_mold64
+24/42 Test #24: test_mold64 ............................   Passed    0.02 sec
+      Start 25: test_mold64_fuzz_smoke
+25/42 Test #25: test_mold64_fuzz_smoke .................   Passed    0.08 sec
+      Start 26: test_oms_model
+26/42 Test #26: test_oms_model .........................   Passed    0.06 sec
+      Start 27: test_order_book
+27/42 Test #27: test_order_book ........................   Passed    0.08 sec
+      Start 28: test_order_manager
+28/42 Test #28: test_order_manager .....................   Passed    0.12 sec
+      Start 29: test_ouch_fuzz_smoke
+29/42 Test #29: test_ouch_fuzz_smoke ...................   Passed    0.10 sec
+      Start 30: test_ouch_messages
+30/42 Test #30: test_ouch_messages .....................   Passed    0.01 sec
+      Start 31: test_ouch_stream
+31/42 Test #31: test_ouch_stream .......................   Passed    0.01 sec
+      Start 32: test_replay_bench
+32/42 Test #32: test_replay_bench ......................   Passed    0.00 sec
+      Start 33: test_risk_engine
+33/42 Test #33: test_risk_engine .......................   Passed    0.01 sec
+      Start 34: test_strategy_determinism
+34/42 Test #34: test_strategy_determinism ..............   Passed    0.03 sec
+      Start 35: test_strategy_ema_cross
+35/42 Test #35: test_strategy_ema_cross ................   Passed    0.01 sec
+      Start 36: test_strategy_imbalance_taker
+36/42 Test #36: test_strategy_imbalance_taker ..........   Passed    0.01 sec
+      Start 37: test_strategy_microprice_maker
+37/42 Test #37: test_strategy_microprice_maker .........   Passed    0.01 sec
+      Start 38: test_synthetic_market
+38/42 Test #38: test_synthetic_market ..................   Passed    0.10 sec
+      Start 39: test_udp_loopback
+39/42 Test #39: test_udp_loopback ......................   Passed    0.19 sec
+      Start 40: test_udp_pipeline
+40/42 Test #40: test_udp_pipeline ......................   Passed    0.62 sec
+      Start 41: test_coinbase
+41/42 Test #41: test_coinbase ..........................   Passed    0.01 sec
+      Start 42: live_replay_smoke
+42/42 Test #42: live_replay_smoke ......................   Passed    0.70 sec
+
+100% tests passed, 0 tests failed out of 42
+
+Total Test time (real) =   5.21 sec

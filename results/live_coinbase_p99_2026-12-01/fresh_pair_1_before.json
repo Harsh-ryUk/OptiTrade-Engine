@@ -1,0 +1,32 @@
+{
+  "amortized_ns_per_level_change": 350.69771456998217,
+  "batches_per_pass": 934,
+  "book_digest_decimal": 17563251961638085716,
+  "changes_per_pass": 11391,
+  "excluded": "network/TLS, socket buffering, UI mutex contention, recording, rendering and exchange batching",
+  "initial_snapshot": {
+    "max_ns": 7566875,
+    "mean_ns": 7412945.866666666,
+    "p50_ns": 7417500,
+    "p95_ns": 7553042,
+    "p99_ns": 7566875,
+    "samples": 30
+  },
+  "input": "build/live-p99/fresh-feed.jsonl",
+  "measured_passes": 30,
+  "method": "Release -O3 -DNDEBUG, warm cached repetition of one 20-second real feed trace; unpinned desktop; not independent live samples or a capacity/load test",
+  "processing_only_batches_per_second": 233804.0816919138,
+  "product": "BTC-USD",
+  "scope": "steady_clock duration of CoinbaseFeed::consume: JSON parse, decimal conversion, validation, full-depth map changes, statistics and allocations",
+  "update_batch": {
+    "max_ns": 48000,
+    "mean_ns": 4277.085296216987,
+    "p50_ns": 3000,
+    "p95_ns": 11334,
+    "p99_ns": 27167,
+    "samples": 28020
+  },
+  "warmup_passes": 3,
+  "pair": 1,
+  "variant": "before"
+}

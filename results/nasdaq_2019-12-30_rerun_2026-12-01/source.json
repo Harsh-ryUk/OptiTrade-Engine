@@ -1,0 +1,17 @@
+{
+  "url": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/12302019.NASDAQ_ITCH50.gz",
+  "compressed_bytes": 3524013057,
+  "compressed_sha256": "ef03df46a27e6bda4dead017f84c2e3979df7211f02c7868b51d53fceb99c689",
+  "download_seconds": 308.579,
+  "publisher_checksum": "sidecar returned HTTP 404",
+  "workers": 24,
+  "range_size": 67108864,
+  "uncompressed_bytes": 8251407909,
+  "uncompressed_sha256": "5d81c2e14a0f748b29c674b6a342796932702034b4dd341e39e9a9ec5bac610f",
+  "gzip_crc_verified": true,
+  "decompression_seconds": 13.872,
+  "dataset_date": "2019-12-30",
+  "commit": "8ec8328f9953d5ba68c91977464edaff9a98630a",
+  "hardware": "Apple M5",
+  "pinned": false
+}

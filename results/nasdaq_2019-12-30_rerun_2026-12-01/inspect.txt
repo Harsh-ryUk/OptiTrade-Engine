@@ -1,0 +1,53 @@
+file      build/data/12302019.NASDAQ_ITCH50
+messages  268744780
+
+message types
+  'A'         117145568   43.59%
+  'D'         114360997   42.55%
+  'U'          21639067    8.05%
+  'E'           5722824    2.13%
+  'I'*          4024315    1.50%
+  'X'           2787676    1.04%
+  'F'           1485888    0.55%
+  'P'           1218602    0.45%
+  'L'*           215161    0.08%
+  'C'             99917    0.04%
+  'Q'*            17836    0.01%
+  'Y'*             9013    0.00%
+  'H'*             8966    0.00%
+  'R'              8906    0.00%
+  'J'*               34    0.00%
+  'S'                 6    0.00%
+  'K'*                3    0.00%
+  'V'*                1    0.00%
+  (* = type not modelled by the decoder; counted, not applied)
+
+time span
+  first   03:04:32.057543747
+  last    20:05:00.000040070
+  span    61227.942 s (min to max timestamp)
+
+state at end of file
+  stock directory entries  8906
+  books                    8906
+  live orders              0
+  depth overflows          0
+
+most active instruments (top of book)
+  symbol   locate     messages  best bid                    best ask                    
+  QQQ      6556        2373946  -                           -                           
+  SPY      7451        2132141  -                           -                           
+  IWM      4315        1938573  -                           -                           
+  TQQQ     7931        1624551  -                           -                           
+  AAPL     13          1512179  -                           -                           
+
+anomalies
+  decode truncated        0
+  decode bad_length       0
+  decode bad_field        0
+  apply  unknown_order    0
+  apply  duplicate_order  0
+  apply  unknown_symbol   0
+  apply  capacity         0
+  apply  invalid          0
+  total                   0

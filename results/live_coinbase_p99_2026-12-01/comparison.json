@@ -1,0 +1,51 @@
+{
+  "comparison": "Frozen DOM reference vs SAX + reusable buffers; identical feed trace and compiler flags",
+  "hardware": "macOS-26.6-arm64-arm-64bit",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "pairs": 7,
+  "order": "alternating before/after and after/before",
+  "warmups_per_run": 3,
+  "measured_passes_per_run": 30,
+  "timed_update_calls_per_variant": 65940,
+  "statistics": "median of seven per-run statistics, not a pooled percentile",
+  "update_batch_ns": {
+    "p50_ns": {
+      "before": 4125,
+      "after": 1667,
+      "reduction_percent": 59.58787878787879
+    },
+    "p95_ns": {
+      "before": 15166,
+      "after": 6084,
+      "reduction_percent": 59.883950942898586
+    },
+    "p99_ns": {
+      "before": 25333,
+      "after": 10291,
+      "reduction_percent": 59.377097067066664
+    },
+    "mean_ns": {
+      "before": 5572.742569002123,
+      "after": 2240.9434182590235,
+      "reduction_percent": 59.787422610833154
+    },
+    "max_ns": {
+      "before": 58375,
+      "after": 21958,
+      "reduction_percent": 62.38458244111349
+    }
+  },
+  "book_digest_hex": "f7e68377cd36c30a",
+  "snapshot_p50_ns": {
+    "before": 7622375,
+    "after": 3394834
+  },
+  "input_sha256": "3b770753451b2ff1b73d8378306c62b38b4d0f7deedbda3255fae608b6a1a90c",
+  "source_sha256": {
+    "tests/live/dom_reference_feed.hpp": "1ed73ac76e9b7cd980ec04bd3f6b08a17f7223157950f9d0d5ee01f538f7302e",
+    "include/optitrade/live/coinbase_message.hpp": "322db6e197ae95570b2ba446b391e794ebaaebda8c2bc95921ef4603e3933765",
+    "include/optitrade/live/coinbase_feed.hpp": "58a8854cfa25902025e917e31f953c42964c2256c492051a8740380ee963d533",
+    "results/live_coinbase_p99_2026-12-01/benchmark.cpp": "e14328790373e6659215109ae77a7b1e8ec6fcbbd1ca885a11d58482715a098f"
+  },
+  "caveat": "Warm cached repeated trace, ordinary unpinned desktop; excludes network, TLS, recording, mutex contention and rendering; not a sustained-capacity or exchange-to-screen test."
+}

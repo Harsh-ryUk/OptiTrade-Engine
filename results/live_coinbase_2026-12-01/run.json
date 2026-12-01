@@ -1,0 +1,25 @@
+{
+  "base_commit": "8ec8328f9953d5ba68c91977464edaff9a98630a",
+  "working_tree_changes": true,
+  "system": "macOS-26.6-arm64-arm-64bit",
+  "architecture": "arm64",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "build": "C++20 Release and RelWithDebInfo + address,undefined",
+  "live_command": "build/live-asan/ot_live_book --duration 20 --json --record build/coinbase-final-feed.jsonl",
+  "replay_command": "build/live/ot_live_book --replay build/coinbase-final-feed.jsonl --json",
+  "tests": {
+    "default_cases": 679,
+    "default_programs": 40,
+    "optional_cases": 687,
+    "optional_programs": 41,
+    "ctest_checks": 42,
+    "passed": 42
+  },
+  "tls": "macOS SecureTransport, certificate verification enabled",
+  "feed": "wss://ws-feed.exchange.coinbase.com",
+  "channels": [
+    "level2_batch",
+    "heartbeat"
+  ],
+  "caveat": "Bounded observational demo; no L2 sequence number, so upstream zero loss cannot be certified."
+}

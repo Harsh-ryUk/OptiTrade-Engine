@@ -13,6 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Which module each test file belongs to (first match wins).
 TEST_MODULE = [
+    (r"test_live_book", "live"),
     (r"test_core_", "core"), (r"test_itch_", "itch"), (r"test_ouch_", "ouch"),
     (r"test_mold64|test_udp_loopback", "net"), (r"test_risk_", "risk"),
     (r"test_order_book|test_market_books|test_book_", "book"),
@@ -21,7 +22,7 @@ TEST_MODULE = [
     (r"test_backtest|test_determinism|test_replay_bench", "replay"), (r"test_engine", "engine"),
     (r"test_udp_pipeline", "net"),
 ]
-ORDER = ["core", "itch", "ouch", "net", "book", "risk", "oms", "strategy", "sim", "replay", "engine"]
+ORDER = ["core", "itch", "ouch", "net", "book", "risk", "oms", "strategy", "sim", "replay", "engine", "live"]
 
 
 def loc(path):

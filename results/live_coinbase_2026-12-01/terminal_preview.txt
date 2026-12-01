@@ -1,0 +1,17 @@
+OptiTrade | COINBASE PUBLIC | BTC-USD | LIVE
+Aggregated depth | 50 ms batches | q quit | r resync
+
+Spread 0.01   Mid 61244.005   Last book received 44 ms ago
+Stored depth: 12027 bids / 25332 asks (showing 5)
+           BID QTY          BID PRICE |          ASK PRICE            ASK QTY
+        0.00016622           61244.00 |           61244.01         0.26539702
+        0.00016622           61243.78 |           61244.68         0.15189286
+        0.00016622           61242.77 |           61244.69         0.19569285
+        0.00016622           61242.21 |           61244.74         0.00489848
+        0.00016622           61241.17 |           61244.75         0.01248508
+
+Snapshots 2 | Batches 320 | Level changes 5117 | Heartbeats 19
+Average 14.0 batches/s | 223.4 changes/s | Connections 2 | Invalid 0
+Exchange time: 2026-12-01T11:30:13.644734Z
+
+Receive age uses a local monotonic clock; it is not exchange-to-client latency.

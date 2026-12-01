@@ -1,0 +1,23 @@
+{
+  "base_commit": "8ec8328f9953d5ba68c91977464edaff9a98630a",
+  "working_tree_changes": true,
+  "live_command": "build/live/ot_live_book --duration 60 --json --record build/live-p99/fresh-feed.jsonl",
+  "replay_command": "build/live-asan/ot_live_book --replay build/live-p99/fresh-feed.jsonl --json",
+  "default_cases": 679,
+  "optional_cases": 690,
+  "programs": 41,
+  "ctest_checks": 42,
+  "all_passed": true,
+  "parser_differential_cases": {
+    "generated_batches": 2500,
+    "mutations": 500,
+    "json_edge_cases_and_reconnects": true
+  },
+  "source_sha256": {
+    "include/optitrade/live/coinbase_feed.hpp": "58a8854cfa25902025e917e31f953c42964c2256c492051a8740380ee963d533",
+    "include/optitrade/live/coinbase_message.hpp": "322db6e197ae95570b2ba446b391e794ebaaebda8c2bc95921ef4603e3933765",
+    "tests/live/test_coinbase.cpp": "bc1eaec20049a9c276032d6d85890c5f57fbc3fc63e04993433d9d4a808670eb",
+    "tests/live/dom_reference_feed.hpp": "1ed73ac76e9b7cd980ec04bd3f6b08a17f7223157950f9d0d5ee01f538f7302e",
+    "results/live_coinbase_p99_2026-12-01/allocation_profile.cpp": "2fb4fcf1dd85bab1a8910a131b8439a94800c577842e08121edceb8b11518096"
+  }
+}

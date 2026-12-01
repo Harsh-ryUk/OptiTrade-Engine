@@ -13,6 +13,27 @@ permissions:
   contents: read
 
 jobs:
+  live-viewer:
+    name: Live viewer / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools and TLS headers
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update && sudo apt-get install -y ninja-build libssl-dev
+          else
+            brew install ninja
+          fi
+      - run: cmake --preset live
+      - run: cmake --build --preset live --target ot_live_book test_live_book test_coinbase
+      - name: Check parsing, book recovery and offline viewer
+        run: ctest --preset live -R 'test_live_book|test_coinbase|live_replay_smoke'
+
   test:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}

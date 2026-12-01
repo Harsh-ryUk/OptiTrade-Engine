@@ -1,0 +1,20 @@
+{
+  "name": "inspect",
+  "command": [
+    "/usr/bin/time",
+    "-l",
+    "build/completeness/ot_itch_inspect",
+    "--max-orders",
+    "8388608",
+    "--levels",
+    "1024",
+    "build/data/12302019.NASDAQ_ITCH50"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 38.166,
+  "maximum_resident_bytes": 1681293312,
+  "process_wall_seconds": 36.83,
+  "user_seconds": 35.31,
+  "system_seconds": 1.28,
+  "peak_memory_footprint_bytes": 1682146840
+}

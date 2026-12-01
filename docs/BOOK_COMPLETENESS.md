@@ -7,7 +7,9 @@ holds deeper levels and promotes them when cached levels disappear.
 
 **Measurement limits:** the new performance results below use synthetic traffic
 on an unpinned Apple M5. They do not replace the historical M1/Nasdaq numbers.
-The full 268.7-million-message Nasdaq file was unavailable and has not been rerun.
+The full Nasdaq file was unavailable for those synthetic measurements. It has
+since been [rerun successfully](NASDAQ_RERUN.md): 268.7 million messages, zero
+capacity refusals and zero depth overflows.
 Lossless storage adds **48 bytes per `max_orders` arena slot** on this build:
 384 MiB per book set at 8,388,608 orders. The backtester owns two sets. This is a
 correctness/memory trade-off, not a claim that memory consumption improved.
@@ -106,8 +108,9 @@ are in [`results/book_completeness_2026-12-01/`](../results/book_completeness_20
 | Coverage-guided libFuzzer | Not rerun locally: this Xcode installation lacks `libclang_rt.fuzzer_osx.a`; the deterministic fuzz body passed under ASan/UBSan |
 
 The local build used Clang directly because CMake/Ninja were unavailable. Linux
-GCC, Linux Clang and ThreadSanitizer have not been rerun for this change; their
-existing CI jobs remain the verification path when the change is pushed.
+GCC, Linux Clang and ThreadSanitizer are covered by the subsequent successful
+[CI workflow](https://github.com/Harsh-ryUk/OptiTrade-Engine/actions/runs/46611404438)
+on the pushed commit.
 
 ## Reproduce the comparison
 

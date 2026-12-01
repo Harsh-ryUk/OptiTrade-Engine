@@ -1,0 +1,26 @@
+{
+  "name": "backtest_maker",
+  "command": [
+    "/usr/bin/time",
+    "-l",
+    "build/completeness/ot_backtest",
+    "--itch",
+    "build/data/12302019.NASDAQ_ITCH50",
+    "--strategy",
+    "maker",
+    "--book-orders",
+    "8388608",
+    "--book-levels",
+    "1024",
+    "--session-orders",
+    "4194304",
+    "--json"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 74.33,
+  "maximum_resident_bytes": 3656695808,
+  "process_wall_seconds": 72.34,
+  "user_seconds": 70.21,
+  "system_seconds": 1.91,
+  "peak_memory_footprint_bytes": 4662431344
+}

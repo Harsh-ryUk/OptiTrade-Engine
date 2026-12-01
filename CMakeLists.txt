@@ -5,6 +5,7 @@ project(OptiTrade VERSION 2.0.0 LANGUAGES CXX)
 option(OPTITRADE_BUILD_TESTS "Build unit and integration tests" ON)
 option(OPTITRADE_BUILD_APPS "Build command line tools and benchmarks" ON)
 option(OPTITRADE_BUILD_FUZZERS "Build libFuzzer targets (clang only)" OFF)
+option(OPTITRADE_BUILD_LIVE "Build the public Coinbase live order-book viewer (TLS/JSON dependencies)" OFF)
 set(OPTITRADE_SANITIZE "" CACHE STRING
     "Sanitizers to enable, e.g. \"address,undefined\" or \"thread\" (empty = none)")
 
@@ -23,6 +24,9 @@ if(OPTITRADE_SANITIZE)
 endif()
 
 find_package(Threads REQUIRED)
+if(OPTITRADE_BUILD_LIVE)
+    include(cmake/LiveDependencies.cmake)
+endif()
 
 # The engine is header-only.
 add_library(optitrade INTERFACE)
@@ -69,11 +73,30 @@ if(OPTITRADE_BUILD_APPS)
     file(GLOB OPTITRADE_APP_SOURCES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/apps/ot_*.cpp)
     foreach(src ${OPTITRADE_APP_SOURCES})
         get_filename_component(name ${src} NAME_WE)
+        if(name STREQUAL "ot_live_book" AND NOT OPTITRADE_BUILD_LIVE)
+            continue()
+        endif()
         add_executable(${name} ${src})
         target_link_libraries(${name} PRIVATE optitrade::optitrade)
+        if(name STREQUAL "ot_live_book")
+            target_link_libraries(${name} PRIVATE ixwebsocket nlohmann_json::nlohmann_json)
+        endif()
         target_compile_options(${name} PRIVATE -O3)
         optitrade_warnings(${name})
     endforeach()
+endif()
+
+if(OPTITRADE_BUILD_LIVE AND OPTITRADE_BUILD_TESTS)
+    add_executable(test_coinbase tests/live/test_coinbase.cpp)
+    target_link_libraries(test_coinbase PRIVATE optitrade::optitrade nlohmann_json::nlohmann_json)
+    target_include_directories(test_coinbase PRIVATE ${PROJECT_SOURCE_DIR}/tests)
+    target_compile_options(test_coinbase PRIVATE -UNDEBUG)
+    optitrade_warnings(test_coinbase)
+    add_test(NAME test_coinbase COMMAND test_coinbase)
+    if(OPTITRADE_BUILD_APPS)
+        add_test(NAME live_replay_smoke COMMAND ot_live_book
+            --replay ${PROJECT_SOURCE_DIR}/tests/live/coinbase_sample.jsonl --json)
+    endif()
 endif()
 
 # ---------------------------------------------------------------------------

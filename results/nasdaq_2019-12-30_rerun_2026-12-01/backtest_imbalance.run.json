@@ -1,0 +1,26 @@
+{
+  "name": "backtest_imbalance",
+  "command": [
+    "/usr/bin/time",
+    "-l",
+    "build/completeness/ot_backtest",
+    "--itch",
+    "build/data/12302019.NASDAQ_ITCH50",
+    "--strategy",
+    "imbalance",
+    "--book-orders",
+    "8388608",
+    "--book-levels",
+    "1024",
+    "--session-orders",
+    "4194304",
+    "--json"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 70.234,
+  "maximum_resident_bytes": 3242409984,
+  "process_wall_seconds": 68.54,
+  "user_seconds": 65.42,
+  "system_seconds": 2.57,
+  "peak_memory_footprint_bytes": 4662611568
+}

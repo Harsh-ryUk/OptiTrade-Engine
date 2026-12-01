@@ -1,0 +1,4 @@
+{"mode":"frames","messages":268744780,"seconds":3.341785292,"ns_per_message":12.434791,"messages_per_second":80419523.254,"refused":0,"overflows":0,"decode_errors":0,"trailing_bytes":0,"checksum":"0000000000000000"}
+{"mode":"decode","messages":268744780,"seconds":4.936098709,"ns_per_message":18.367236,"messages_per_second":54444774.273,"refused":0,"overflows":0,"decode_errors":0,"trailing_bytes":0,"checksum":"0000000000000000"}
+{"mode":"books+pf0","messages":268744780,"seconds":23.139697334,"ns_per_message":86.102872,"messages_per_second":11614014.484,"refused":0,"overflows":0,"decode_errors":0,"trailing_bytes":0,"checksum":"395295ad9694c768"}
+{"mode":"books+pf16","messages":268744780,"seconds":19.490362083,"ns_per_message":72.523686,"messages_per_second":13788598.634,"refused":0,"overflows":0,"decode_errors":0,"trailing_bytes":0,"checksum":"395295ad9694c768"}

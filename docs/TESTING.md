@@ -62,11 +62,20 @@ The decoder, books, engine and simulator were run on Nasdaq's public ITCH 5.0 sa
 * The run exposed three defects that synthetic data hid, now fixed with a regression test: placeholder quotes
   (extremely wide or stale bid/ask pairs in thin pre-market books) gave meaningless mid prices, a final re-marking pass
   valued a $41 position at about $100 000, and real feeds need a price band with a mandatory reference price.
-* The historical run used lossy bounded ladders: 58,314 messages were refused and successful evictions could also hide depth. The current shared arena removes that per-side cap. Regression tests cover complete ladders, but the full real-day file must be rerun before updating its results.
+* The historical run used lossy bounded ladders: 58,314 messages were refused and successful evictions could also hide depth. The current shared arena removes that per-side cap. The [full-day rerun](NASDAQ_RERUN.md) now records zero capacity refusals, zero depth overflows and all supported book updates applied.
 
 ## What is not covered
 
 * Only one real trading day has been run (Nasdaq's public sample for 30 December 2019, see below); other
-  days, other venues and live feeds are untested.
+  Nasdaq days and live equity feeds are untested. The optional [Coinbase viewer](LIVE_BOOK.md) has separate live-feed checks.
 * Real hardware: all measurements so far are from ordinary machines, not isolated bare-metal cores or a NIC.
 * The multicast data path is only exercised where the host allows it (tests skip otherwise).
+
+## Optional live viewer
+
+The `live` preset adds eleven Coinbase parser/recovery cases and an offline executable smoke test.
+The default suite has 679 cases in 40 programs; enabling the viewer gives 690 cases in 41
+programs plus the replay smoke test. See [LIVE_BOOK.md](LIVE_BOOK.md) for build and live-run commands.
+The SAX parser is checked against a frozen DOM reference after every generated or
+mutated message, including duplicate keys, escapes, nesting bounds and reconnects.
+See [the p99 optimization evidence](LIVE_LATENCY.md) for the performance comparison.

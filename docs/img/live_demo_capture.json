@@ -1,0 +1,32 @@
+{
+  "source": "Actual C++ viewer connected to Coinbase public WebSocket",
+  "captured_at_utc": "20261201T131218Z",
+  "command": [
+    "build/live/ot_live_book",
+    "--product",
+    "BTC-USD",
+    "--depth",
+    "7",
+    "--duration",
+    "22",
+    "--record",
+    "build/readme-demo/20261201T131218Z/coinbase.jsonl"
+  ],
+  "recording_is_live_stream": false,
+  "animation": "Recorded live terminal frames, rendered with pyte/Pillow",
+  "resync_key_sent": true,
+  "snapshots": 2,
+  "update_batches": 306,
+  "raw_feed_sha256": "28586fa1bbf2f6e2f4a68733604a6ed2af94faaf30cbdddddc817733a819bd39",
+  "terminal_sha256": "4f58c7cd1a081acb00bb3ce13427a38ae3affa3401d83464ac8e6963970ab8b4",
+  "columns": 108,
+  "rows": 22,
+  "image_pixels": [
+    928,
+    580
+  ],
+  "executable_sha256": "b8fecc5db038992879b4678cc99cf14ef0ebe0b3a412fab5d385b8f55842d037",
+  "sampled_frames": 72,
+  "encoded_frames": 70,
+  "sample_interval_ms": 250
+}

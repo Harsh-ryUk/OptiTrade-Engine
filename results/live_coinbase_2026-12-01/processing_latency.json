@@ -1,0 +1,35 @@
+{
+  "amortized_ns_per_level_change": 364.6956450556647,
+  "batches_per_pass": 314,
+  "book_digest_decimal": 17863109522578916106,
+  "changes_per_pass": 5090,
+  "excluded": "network/TLS, socket buffering, UI mutex contention, recording, rendering and exchange batching",
+  "initial_snapshot": {
+    "max_ns": 9074583,
+    "mean_ns": 8013708.3,
+    "p50_ns": 7895709,
+    "p95_ns": 9024792,
+    "p99_ns": 9074583,
+    "samples": 30
+  },
+  "input": "build/coinbase-final-feed.jsonl",
+  "measured_passes": 30,
+  "method": "Release -O3 -DNDEBUG, warm cached repetition of one 20-second real feed trace; unpinned desktop; not independent live samples or a capacity/load test",
+  "processing_only_batches_per_second": 169153.6168930952,
+  "product": "BTC-USD",
+  "scope": "steady_clock duration of CoinbaseFeed::consume: JSON parse, decimal conversion, validation, full-depth map changes, statistics and allocations",
+  "update_batch": {
+    "max_ns": 53458,
+    "mean_ns": 5911.786093418259,
+    "p50_ns": 4375,
+    "p95_ns": 16208,
+    "p99_ns": 26834,
+    "samples": 9420
+  },
+  "warmup_passes": 3,
+  "hardware": "Apple M5, macOS arm64, unpinned desktop",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "compile_command": "clang++ -std=c++20 -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Werror -pthread -I include -I build/live-vendor/json/include results/live_coinbase_2026-12-01/processing_latency.cpp -o build/coinbase_processing_latency",
+  "input_sha256": "3b770753451b2ff1b73d8378306c62b38b4d0f7deedbda3255fae608b6a1a90c",
+  "benchmark_source_sha256": "a09e00d262b1b63f01ca40e6eac2fb6a3a105cacfcfc8ca6d30550c11bd06170"
+}

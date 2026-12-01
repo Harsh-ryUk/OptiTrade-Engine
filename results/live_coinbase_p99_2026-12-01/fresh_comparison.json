@@ -1,0 +1,33 @@
+{
+  "trace": "build/live-p99/fresh-feed.jsonl",
+  "input_sha256": "0423ae40fca70bb0030998eb80a6bfce279291dae8cb3669110f17f2c0c13793",
+  "pairs": 7,
+  "method": "Same alternating 7-pair method as comparison.json, new 60-second real trace",
+  "batches_per_pass": 934,
+  "level_changes_per_pass": 11391,
+  "timed_calls_per_variant": 196140,
+  "update_batch_ns": {
+    "p50_ns": {
+      "before": 3167,
+      "after": 1291,
+      "reduction_percent": 59.23586990843069
+    },
+    "p95_ns": {
+      "before": 11959,
+      "after": 4875,
+      "reduction_percent": 59.23572205033866
+    },
+    "p99_ns": {
+      "before": 28583,
+      "after": 12000,
+      "reduction_percent": 58.01700311373894
+    },
+    "mean_ns": {
+      "before": 4514.063633119201,
+      "after": 1845.0470378301213,
+      "reduction_percent": 59.126694087934226
+    }
+  },
+  "book_digest_hex": "f3bd349ae21ee454",
+  "final_digest_matches_all_runs": true
+}

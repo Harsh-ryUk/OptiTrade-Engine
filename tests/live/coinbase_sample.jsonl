@@ -1,0 +1,5 @@
+{"type":"subscriptions","channels":[{"name":"level2_batch","product_ids":["BTC-USD"]},{"name":"heartbeat","product_ids":["BTC-USD"]}]}
+{"type":"snapshot","product_id":"BTC-USD","bids":[["95000.00","1.25"],["94999.99","0.50"],["94999.98","0.75"]],"asks":[["95000.01","0.80"],["95000.02","1.10"],["95000.03","0.20"]]}
+{"type":"l2update","product_id":"BTC-USD","time":"2026-12-01T00:00:00Z","changes":[["buy","95000.00","1.50"],["sell","95000.01","0.60"]]}
+{"type":"heartbeat","product_id":"BTC-USD","sequence":1}
+{"type":"l2update","product_id":"BTC-USD","time":"2026-12-01T00:00:00.050Z","changes":[["buy","95000.00","0"],["sell","95000.02","0.90"]]}

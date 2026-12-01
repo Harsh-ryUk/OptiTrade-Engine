@@ -1,0 +1,107 @@
+{
+  "age_ms": 47,
+  "ask_depth": 25338,
+  "asks": [
+    {
+      "price": "61230.92",
+      "quantity": "0.22500784"
+    },
+    {
+      "price": "61231.38",
+      "quantity": "0.00353095"
+    },
+    {
+      "price": "61232.16",
+      "quantity": "0.00554635"
+    },
+    {
+      "price": "61232.45",
+      "quantity": "0.00489948"
+    },
+    {
+      "price": "61233.5",
+      "quantity": "0.00513244"
+    },
+    {
+      "price": "61233.9",
+      "quantity": "0.33119186"
+    },
+    {
+      "price": "61233.91",
+      "quantity": "0.17796292"
+    },
+    {
+      "price": "61234",
+      "quantity": "0.13064637"
+    },
+    {
+      "price": "61234.29",
+      "quantity": "0.19569285"
+    },
+    {
+      "price": "61234.52",
+      "quantity": "0.00612435"
+    }
+  ],
+  "batches": 314,
+  "bid_depth": 12384,
+  "bids": [
+    {
+      "price": "61230.91",
+      "quantity": "0.00016514"
+    },
+    {
+      "price": "61229.82",
+      "quantity": "0.00016622"
+    },
+    {
+      "price": "61229.67",
+      "quantity": "0.00016622"
+    },
+    {
+      "price": "61229.43",
+      "quantity": "0.00488251"
+    },
+    {
+      "price": "61228.59",
+      "quantity": "0.00016622"
+    },
+    {
+      "price": "61228.44",
+      "quantity": "0.00016622"
+    },
+    {
+      "price": "61227.89",
+      "quantity": "0.00001634"
+    },
+    {
+      "price": "61227.36",
+      "quantity": "0.00016622"
+    },
+    {
+      "price": "61227.21",
+      "quantity": "0.00016622"
+    },
+    {
+      "price": "61226.13",
+      "quantity": "0.00016622"
+    }
+  ],
+  "book_digest": "f7e68377cd36c30a",
+  "connections": 1,
+  "disconnects": 0,
+  "elapsed_ms": 20292,
+  "error": "",
+  "event": "summary",
+  "exchange_time": "2026-12-01T11:31:46.936772Z",
+  "heartbeats": 18,
+  "ignored_before_snapshot": 0,
+  "invalid_messages": 0,
+  "level_updates": 5090,
+  "messages": 334,
+  "product": "BTC-USD",
+  "snapshots": 1,
+  "source": "coinbase",
+  "spread": "0.01",
+  "status": "LIVE"
+}

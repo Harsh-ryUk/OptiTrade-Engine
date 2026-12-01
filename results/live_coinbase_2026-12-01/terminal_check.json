@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "manual_resync_sent": true,
+  "quit_key_sent": true,
+  "snapshots": 2,
+  "update_batches": 320,
+  "live_screens": 145,
+  "syncing_screens": 40,
+  "cursor_restored": true,
+  "alternate_screen_restored": true
+}

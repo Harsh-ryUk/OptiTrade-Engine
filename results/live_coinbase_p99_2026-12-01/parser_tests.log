@@ -1,0 +1,12 @@
+[ ok ] coinbase_documented_snapshot_update_semantics
+[ ok ] coinbase_reconnect_requires_fresh_snapshot
+[ ok ] coinbase_malformed_batch_never_leaves_partial_book
+[ ok ] coinbase_bad_wire_shapes_and_precision_fail_closed
+[ ok ] coinbase_crossing_and_capacity_force_resync
+[ ok ] coinbase_heartbeat_and_snapshot_timeout
+[ ok ] coinbase_unrelated_product_is_ignored
+[ ok ] coinbase_subscription_error_and_nesting_guard
+[ ok ] coinbase_sax_matches_dom_for_json_edge_cases
+[ ok ] coinbase_sax_matches_dom_for_generated_and_mutated_streams
+[ ok ] coinbase_sax_reuses_batch_buffers_without_partial_publication
+11 test case(s), 0 failed

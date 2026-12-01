@@ -2,8 +2,9 @@
 
 For the current lossless-depth implementation and a controlled comparison with
 the original code, see [retaining full depth and measuring the cost](BOOK_COMPLETENESS.md).
-The M1/Nasdaq tables below are historical results and have not been rerun after
-that change. `--levels` now sizes the contiguous cache; deeper prices are retained.
+The M1 tables below are historical. The [new full-day Nasdaq rerun](NASDAQ_RERUN.md)
+records clean M5 results after that change. `--levels` now sizes the contiguous
+cache; deeper prices are retained.
 
 `ot_bench` measures **tick-to-decision** latency: the time `Engine::on_itch()` takes for one market data
 message, including the book update, the strategy callback, the risk check and, when the strategy trades,

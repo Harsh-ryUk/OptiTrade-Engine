@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /Users/aaa/optitrade engine/build/default-check
+Test project /Users/aaa/optitrade engine/build/default-check
+    Start 16: test_determinism
+1/2 Test #16: test_determinism .................   Passed    0.36 sec
+    Start 22: test_live_book
+2/2 Test #22: test_live_book ...................   Passed    0.41 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.77 sec

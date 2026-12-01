@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "model": "Python Decimal + dictionary, independent of C++ book/parser",
+  "product": "BTC-USD",
+  "expected": {
+    "book_digest": "f3bd349ae21ee454",
+    "bid_depth": 12583,
+    "ask_depth": 25328,
+    "snapshots": 1,
+    "batches": 934,
+    "level_updates": 11391,
+    "heartbeats": 59
+  },
+  "displayed_rows_match": true,
+  "full_depth_digest_matches": true,
+  "files": {
+    "build/live-p99/fresh-feed.jsonl": {
+      "bytes": 1459545,
+      "sha256": "0423ae40fca70bb0030998eb80a6bfce279291dae8cb3669110f17f2c0c13793"
+    },
+    "build/live-p99/fresh-session.jsonl": {
+      "bytes": 692370,
+      "sha256": "a624845e231011af5d48974f065d31eccbf96615e2ad76ab64cc48edf2a26355"
+    },
+    "build/live-p99/fresh-replay.jsonl": {
+      "bytes": 665205,
+      "sha256": "7f6f8edee39808b824a66ac1110319b1e526ba10b4af72a5da738fa8f39180e7"
+    }
+  }
+}

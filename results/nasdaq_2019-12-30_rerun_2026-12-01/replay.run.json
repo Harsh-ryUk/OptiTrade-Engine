@@ -1,0 +1,23 @@
+{
+  "name": "replay",
+  "command": [
+    "/usr/bin/time",
+    "-l",
+    "build/completeness/ot_replay_bench",
+    "--json",
+    "--max-orders",
+    "8388608",
+    "--levels",
+    "1024",
+    "--ahead",
+    "0,16",
+    "build/data/12302019.NASDAQ_ITCH50"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 52.187,
+  "maximum_resident_bytes": 5364350976,
+  "process_wall_seconds": 51.24,
+  "user_seconds": 36.47,
+  "system_seconds": 5.82,
+  "peak_memory_footprint_bytes": 1685511464
+}

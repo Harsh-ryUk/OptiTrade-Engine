@@ -1,0 +1,19 @@
+ot_backtest: note: 4275329 ITCH messages were not applied (message types this engine does not model, such as trading actions, plus any malformed ones)
+       68.54 real        65.42 user         2.57 sys
+          3242409984  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              625415  page reclaims
+                  31  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  17  voluntary context switches
+               18012  involuntary context switches
+        629853914523  instructions retired
+        294600743491  cycles elapsed
+          4662611568  peak memory footprint
