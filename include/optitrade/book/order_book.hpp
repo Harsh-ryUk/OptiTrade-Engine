@@ -7,6 +7,7 @@
 #include <optional>
 #include <vector>
 
+#include "optitrade/book/level_pool.hpp"
 #include "optitrade/core/types.hpp"
 
 // Aggregated price levels of one instrument.
@@ -26,10 +27,10 @@
 //     false);
 //   * any other price evicts the worst tracked level, which is forgotten
 //     together with its quantity, and the new level takes its place.
-// Either way the book keeps the best `max_levels_per_side` prices seen, which
-// is the part of the ladder that matters. Orders on a forgotten level are the
-// caller's business (MarketBooks keeps them in its order table and stops
-// touching the book on their behalf, see LevelId). Joining an existing level
+// This bounded policy applies only to a standalone book without a LevelPool.
+// MarketBooks supplies a shared, preallocated pool: in that mode the array is a
+// cache of the best prices, deeper levels live in an AVL tree, and removal of a
+// cached level promotes the best deeper level. No depth is discarded. Joining an existing level
 // never overflows, except that a level whose quantity would exceed 2^32-1 shares
 // (the width of Qty), or whose order count would exceed 2^32-1, refuses the order
 // instead of wrapping.
@@ -41,14 +42,6 @@
 //
 // Not thread safe. Allocation happens only in the constructor.
 namespace optitrade::book {
-
-struct Level {
-    Price price{};
-    Qty qty{};                  // total displayed shares at this price
-    std::uint32_t orders{};     // resting orders at this price
-
-    friend constexpr bool operator==(const Level&, const Level&) = default;
-};
 
 // Result of applying one market data message to the books. The rules per message
 // type are in market_books.hpp; the enum lives here so that both headers of the
@@ -89,6 +82,15 @@ public:
     // when the storage cannot be obtained.
     explicit OrderBook(std::size_t max_levels_per_side)
         : sides_{SideBook(max_levels_per_side), SideBook(max_levels_per_side)} {}
+
+    OrderBook(std::size_t cached_levels_per_side, detail::LevelPool& pool)
+        : sides_{SideBook(cached_levels_per_side), SideBook(cached_levels_per_side)}, pool_(&pool) {}
+
+    ~OrderBook() {
+        if (pool_ != nullptr) for (const auto& side : sides_) pool_->clear(side.root);
+    }
+    OrderBook(const OrderBook&) = delete;
+    OrderBook& operator=(const OrderBook&) = delete;
 
     std::size_t max_levels_per_side() const noexcept { return sides_[0].e.size(); }
 
@@ -136,6 +138,35 @@ public:
             return sb.e[pos].id;
         }
 
+        if (pool_ != nullptr) {
+            // Only prices worse than the cached window can live in the tree.
+            if (pos == 0 && sb.root != detail::LevelPool::kNull) {
+                if (Entry* e = pool_->find(sb.root, price)) {
+                    if (e->lv.qty > kQtyMax - qty || e->lv.orders == kOrdersMax) {
+                        ++overflows_;
+                        return kNoLevel;
+                    }
+                    e->lv.qty += qty;
+                    ++e->lv.orders;
+                    ++updates_;
+                    return e->id;
+                }
+            }
+            if (sb.size == sb.e.size()) {
+                const Entry entry{Level{price, qty, 1}, next_id_};
+                if (pos == 0) {
+                    if (!pool_->insert(sb.root, entry)) { ++overflows_; return kNoLevel; }
+                } else {
+                    if (!pool_->insert(sb.root, sb.e[0])) { ++overflows_; return kNoLevel; }
+                    shift_down(sb, 1, pos);
+                    sb.e[pos - 1] = entry;
+                }
+                ++next_id_;
+                ++updates_;
+                return entry.id;
+            }
+        }
+
         std::size_t at = pos;
         if (sb.size == sb.e.size()) {
             ++overflows_;
@@ -162,6 +193,24 @@ public:
         return id != kNoLevel && take(side, price, qty, id, false);
     }
 
+    // An ITCH replace at the same price changes one order's quantity, not its
+    // level's order count. Avoid removing/reinserting the level (and moving the
+    // surrounding array). Failure leaves state and overflow counters untouched;
+    // the caller can use the ordinary remove/add path for numeric overflow.
+    bool resize_order(Side side, Price price, Qty old_qty, Qty new_qty, LevelId id) noexcept {
+        if (old_qty == 0 || new_qty == 0 || id == kNoLevel) return false;
+        SideBook& sb = side_book(side);
+        const std::size_t pos = find_pos(sb, side, price);
+        Entry* entry = pos < sb.size && sb.e[pos].lv.price == price ? &sb.e[pos] : nullptr;
+        if (entry == nullptr && pool_ != nullptr && pos == 0) entry = pool_->find(sb.root, price);
+        if (entry == nullptr || entry->id != id || old_qty > entry->lv.qty) return false;
+        const std::uint64_t total = std::uint64_t{entry->lv.qty} - old_qty + new_qty;
+        if (total > kQtyMax) return false;
+        entry->lv.qty = static_cast<Qty>(total);
+        updates_ += 2;  // same logical remove + add, without changing the level incarnation
+        return true;
+    }
+
     // Cache hint: starts loading the cache lines at the touch of both sides (the end of each
     // array), where most operations land. No observable effect.
     void prefetch() const noexcept {
@@ -172,25 +221,40 @@ public:
 #endif
     }
 
-    std::size_t depth(Side side) const noexcept { return side_book(side).size; }
+    // max_levels_per_side() is the cache capacity in pooled mode; depth includes
+    // the tree. cached_depth() lets diagnostics show whether the slow path is used.
+    std::size_t cached_depth(Side side) const noexcept { return side_book(side).size; }
+    std::size_t depth(Side side) const noexcept {
+        const SideBook& sb = side_book(side);
+        return sb.size + (pool_ == nullptr ? 0 : pool_->count(sb.root));
+    }
 
     // i = 0 is the best price. Requires i < depth(side); an out-of-range index
     // yields an all-zero level instead of reading outside the array.
     const Level& level(Side side, std::size_t i) const noexcept {
         const SideBook& sb = side_book(side);
-        return i < sb.size ? sb.e[sb.size - 1 - i].lv : kEmptyLevel;
+        if (i < sb.size) return sb.e[sb.size - 1 - i].lv;
+        if (pool_ == nullptr) return kEmptyLevel;
+        i -= sb.size;
+        const auto n = pool_->count(sb.root);
+        return i < n ? pool_->at(sb.root, side == Side::buy ? n - 1 - i : i).lv : kEmptyLevel;
     }
 
     std::optional<Level> best(Side side) const noexcept {
         const SideBook& sb = side_book(side);
-        if (sb.size == 0) return std::nullopt;
-        return sb.e[sb.size - 1].lv;
+        if (sb.size != 0) return sb.e[sb.size - 1].lv;
+        if (pool_ != nullptr && sb.root != detail::LevelPool::kNull) return level(side, 0);
+        return std::nullopt;
     }
 
     Qty qty_at(Side side, Price price) const noexcept {
         const SideBook& sb = side_book(side);
         const std::size_t pos = find_pos(sb, side, price);
-        return pos < sb.size && sb.e[pos].lv.price == price ? sb.e[pos].lv.qty : 0;
+        if (pos < sb.size && sb.e[pos].lv.price == price) return sb.e[pos].lv.qty;
+        if (pool_ != nullptr && pos == 0) {
+            if (const Entry* e = pool_->find(sb.root, price)) return e->lv.qty;
+        }
+        return 0;
     }
 
     // Shares on the best `top_n` levels, saturating at the largest Qty.
@@ -202,6 +266,13 @@ public:
             sum += sb.e[sb.size - 1 - i].lv.qty;
             if (sum >= kQtyMax) return kQtyMax;
         }
+        if (pool_ != nullptr && top_n > n) {
+            const std::size_t end = std::min(top_n, depth(side));
+            for (std::size_t i = n; i < end; ++i) {
+                sum += level(side, i).qty;
+                if (sum >= kQtyMax) return kQtyMax;
+            }
+        }
         return static_cast<Qty>(sum);
     }
 
@@ -209,8 +280,10 @@ public:
     bool crossed() const noexcept {
         const SideBook& bids = sides_[index(Side::buy)];
         const SideBook& asks = sides_[index(Side::sell)];
-        return bids.size != 0 && asks.size != 0 &&
-               bids.e[bids.size - 1].lv.price >= asks.e[asks.size - 1].lv.price;
+        if (bids.size != 0 && asks.size != 0)
+            return bids.e[bids.size - 1].lv.price >= asks.e[asks.size - 1].lv.price;
+        const auto bid = best(Side::buy), ask = best(Side::sell);
+        return bid && ask && bid->price >= ask->price;
     }
 
     // Successful add / remove / reduce calls (an add that joined a level counts).
@@ -226,15 +299,13 @@ private:
 
     // A price level and the id of its incarnation, kept side by side so that finding a level
     // and reading or updating its id touches one cache line instead of two arrays.
-    struct Entry {
-        Level lv;
-        LevelId id;
-    };
+    using Entry = detail::LevelEntry;
 
     struct SideBook {
         explicit SideBook(std::size_t capacity) : e(capacity) {}
         std::vector<Entry> e;  // [0, size) in use, worst price first
         std::size_t size{0};
+        detail::LevelPool::Handle root{detail::LevelPool::kNull};
     };
 
     SideBook& side_book(Side s) noexcept { return sides_[s == Side::buy ? 0 : 1]; }
@@ -288,7 +359,16 @@ private:
         if (qty == 0) return false;
         SideBook& sb = side_book(side);
         const std::size_t pos = find_pos(sb, side, price);
-        if (pos >= sb.size || sb.e[pos].lv.price != price) return false;
+        if (pos >= sb.size || sb.e[pos].lv.price != price) {
+            if (pool_ == nullptr || pos != 0) return false;
+            Entry* e = pool_->find(sb.root, price);
+            if (e == nullptr || (id != kNoLevel && e->id != id) || qty > e->lv.qty) return false;
+            e->lv.qty -= qty;
+            if (e->lv.qty == 0) pool_->erase(sb.root, price);
+            else if (whole_order && e->lv.orders > 1) --e->lv.orders;
+            ++updates_;
+            return true;
+        }
         if (id != kNoLevel && sb.e[pos].id != id) return false;
         Level& lv = sb.e[pos].lv;
         if (qty > lv.qty) return false;  // would drive the total negative: refuse, keep the book intact
@@ -298,6 +378,12 @@ private:
             // Erase: the better levels above slide down. Erasing the best level moves nothing.
             shift_down(sb, pos + 1, sb.size);
             --sb.size;
+            if (pool_ != nullptr && sb.root != detail::LevelPool::kNull) {
+                const Entry promoted = pool_->pop_best(sb.root, side);
+                shift_up(sb, 0);
+                sb.e[0] = promoted;
+                ++sb.size;
+            }
         } else if (whole_order && lv.orders > 1) {
             --lv.orders;  // a surviving level always keeps at least one order
         }
@@ -306,6 +392,7 @@ private:
     }
 
     SideBook sides_[2];
+    detail::LevelPool* pool_{nullptr};
     LevelId next_id_{1};
     std::uint64_t updates_{0};
     std::uint64_t overflows_{0};

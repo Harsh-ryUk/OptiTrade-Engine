@@ -5,7 +5,7 @@
 // mode turns into plausible traffic; (2) valid ITCH streams with a few damaged
 // bytes, which the raw mode decodes; (3) noise. A coverage check keeps the corpus
 // honest: if the generator stopped reaching a result class, a full ladder, a full
-// order table or an eviction, the test fails instead of passing on empty inputs.
+// order table or the shared pool, the test fails instead of passing on empty inputs.
 
 #include <cstddef>
 #include <cstdint>
@@ -106,11 +106,12 @@ OT_TEST(random_and_mutated_inputs_uphold_the_invariants) {
     OT_CHECK(count(Applied::unknown_order) > 100'000);
     OT_CHECK(count(Applied::duplicate_order) > 100'000);
     OT_CHECK(count(Applied::invalid) > 50'000);
-    OT_CHECK(count(Applied::capacity) > 6'000);
+    OT_CHECK(count(Applied::capacity) > 2'500);
     OT_CHECK_EQ(count(Applied::unknown_symbol), std::uint64_t{0});
     OT_CHECK(tally.table_full > 2'500);
-    OT_CHECK(tally.stranded > 3'500);
-    OT_CHECK(tally.overflows > 8'000);
+    OT_CHECK(tally.stranded > 0);  // numeric quantity saturation is still exercised
+    OT_CHECK(tally.overflows > 0);
+    OT_CHECK(tally.pooled > 3'500);
     OT_CHECK(tally.empty_ladders_after_fill > 15'000);
 }
 
@@ -124,16 +125,16 @@ OT_TEST(degenerate_inputs) {
     optitrade::fuzz::book_one(ones.data(), ones.size());
 }
 
-OT_TEST(a_hand_built_sequence_reaches_eviction_and_the_stranded_order_paths) {
+OT_TEST(a_hand_built_sequence_keeps_deep_orders_in_the_pool) {
     // The body allows two levels per side, prices 100 + (byte % 6), and byte 254 means price 0.
     //   1  add bid 100 (ref 1)                 ok
     //   2  add bid 101 (ref 2)                 ok, side full: 101, 100
-    //   3  add bid 0   (ref 3)                 capacity: worse than the worst, stranded
-    //   4  add bid 102 (ref 4)                 ok, evicts 100 (ref 1 is now off the ladder)
-    //   5  delete ref 1                        ok, must not touch the ladder
+    //   3  add bid 0   (ref 3)                 ok, stored in the pool
+    //   4  add bid 102 (ref 4)                 ok, moves 100 into the pool
+    //   5  delete ref 1                        ok, removes the deep level
     //   6  replace ref 2 by ref 5 at 105       ok
     //   7  execute 99 of ref 4 (holds 10)      invalid, order dropped
-    //   8  cancel 4 of ref 3 (stranded)        ok
+    //   8  cancel 4 of ref 3 (deep level)      ok
     struct Op {
         std::uint8_t kind, loc, ref, ref2, qty, px, flags;
     };
@@ -150,10 +151,11 @@ OT_TEST(a_hand_built_sequence_reaches_eviction_and_the_stranded_order_paths) {
     run(in, tally);
     const auto count = [&](Applied a) { return tally.by_result[static_cast<std::size_t>(a)]; };
     OT_CHECK(count(Applied::ok) >= 6);
-    OT_CHECK(count(Applied::capacity) >= 1);
+    OT_CHECK_EQ(count(Applied::capacity), std::uint64_t{0});
     OT_CHECK(count(Applied::invalid) >= 1);
-    OT_CHECK(tally.stranded >= 1);
-    OT_CHECK(tally.overflows >= 2);  // the refusal and the eviction
+    OT_CHECK_EQ(tally.stranded, std::uint64_t{0});
+    OT_CHECK_EQ(tally.overflows, std::uint64_t{0});
+    OT_CHECK(tally.pooled >= 1);
 }
 
 OT_TEST_MAIN()

@@ -26,17 +26,14 @@
 // act on the STORED order: the locate in their header is never consulted, and a
 // corrupt one cannot move quantity between instruments.
 //
-// Memory. The order table (max_orders entries), the symbol map (max_symbols
-// entries) and the 256-entry page directory are allocated in the constructor.
-// A page (6 KiB) is allocated the first time one of its locates is seen, and an
-// instrument's OrderBook (2 x max_levels_per_side levels, 24 bytes each) the first
-// time its locate gets a Stock Directory entry or an Add. On a real feed the
-// directory for every instrument precedes the first order, so both are allocated
-// before trading and never on the order path. Nothing grows afterwards. Worst case,
-// under a hostile feed that touches every locate:
-// 65536 x (2 x max_levels_per_side x 24 + 24) bytes; size max_levels_per_side for the
-// deployment. If a page or book cannot be allocated the message is refused with
-// Applied::capacity rather than terminating.
+// Memory. The order table, symbol map, page directory and a shared level arena
+// are sized at construction. The arena reserves max_orders nodes: every price
+// level has at least one live order, so this bounds all deep levels across all
+// instruments without imposing a lossy per-symbol depth limit. A page and each
+// instrument's two contiguous caches are created on its first directory entry
+// or Add. Feeds normally announce instruments before trading. No storage grows
+// while processing order flow. The cache size is a speed/memory choice, not a
+// correctness limit; allocation failures are reported as Applied::capacity.
 //
 // Result codes and their precedence (the first rule that applies wins). A message
 // that returns unknown_order, duplicate_order or invalid changes nothing, with two
@@ -50,8 +47,7 @@
 //                    duplicate_order; order table full -> capacity; book could
 //                    not be allocated -> capacity; the order's level was refused (the
 //                    order is tracked but not on the ladder) -> capacity; else ok.
-//                    An add that evicts a worse level is ok: the message was applied in
-//                    full, and overflows() records that depth was lost.
+//                    Deep levels move to the shared arena rather than being discarded.
 //                    The stock field is informational: the locate identifies the book.
 //   Executed (E, C)  ref unknown -> unknown_order; 0 shares -> invalid; more than
 //                    remains -> invalid AND the order is dropped (its state can
@@ -70,15 +66,13 @@
 // the locate is the key and an Add on a locate with no directory entry creates its
 // book on the spot.
 //
-// Overflow. A side holds at most max_levels_per_side levels (policy in
-// order_book.hpp). An order whose level cannot be stored stays in the order table
-// so that its later executions and deletes are recognised, but it contributes to no
-// level; a level that was evicted takes its orders' contribution with it. Levels
-// are matched to orders by OrderBook::LevelId, so quantity of a forgotten level is
-// never subtracted from a newer level that reuses the price: for every tracked
-// level, qty is exactly the sum of the remaining quantity of the live orders that
-// were added to that incarnation of the level. Consequently the ladder never shows
-// more than the live orders hold.
+// Depth. The best max_levels_per_side prices are cached contiguously; every
+// deeper price is held in a shared AVL arena and exposed by depth()/level().
+// Promotion preserves the level id, quantity and order count, so every displayed
+// level agrees with all its live orders even after the touch moves. overflows()
+// now counts genuine storage/numeric failures, not successful moves to the arena.
+// A quantity that cannot fit in Qty is still refused and counted; its order stays
+// tracked for later cancel/delete handling, as before.
 //
 // Not thread safe.
 namespace optitrade::book {
@@ -87,7 +81,7 @@ class MarketBooks {
 public:
     struct Config {
         std::size_t max_orders{1u << 20};
-        std::size_t max_levels_per_side{256};
+        std::size_t max_levels_per_side{256};  // contiguous cache; deeper levels use the shared pool
         std::size_t max_symbols{1u << 16};  // directory entries; capped at one per locate
     };
 
@@ -102,7 +96,8 @@ public:
     explicit MarketBooks(const Config& config)
         : config_(config),
           orders_(config.max_orders),
-          by_symbol_(std::min(config.max_symbols, kLocates)) {}
+          by_symbol_(std::min(config.max_symbols, kLocates)),
+          level_pool_(config.max_orders) {}
 
     Applied on(const itch::StockDirectory& m) noexcept {
         const Locate loc = m.h.locate;
@@ -122,9 +117,9 @@ public:
 
     Applied on(const itch::AddOrder& m) noexcept {
         if (m.shares == 0 || (m.side != Side::buy && m.side != Side::sell)) return Applied::invalid;
-        if (orders_.find(m.ref) != nullptr) return Applied::duplicate_order;
-        if (orders_.size() >= orders_.max_size()) return Applied::capacity;
-        if (!insert_order(m.ref, m.h.locate, m.side, m.price, m.shares)) return Applied::capacity;
+        const Applied result = insert_order(m.ref, m.h.locate, m.side, m.price, m.shares);
+        if (result != Applied::ok) return result;
+        last_update_locate_ = m.h.locate;
         ++applied_;
         return Applied::ok;
     }
@@ -139,9 +134,10 @@ public:
     Applied on(const itch::OrderCancel& m) noexcept { return reduce(m.ref, m.shares, nullptr, false); }
 
     Applied on(const itch::OrderDelete& m) noexcept {
-        const OrderRecord* rec = orders_.find(m.ref);
-        if (rec == nullptr) return Applied::unknown_order;
-        drop(m.ref);
+        OrderRecord rec;
+        if (!orders_.extract(m.ref, rec)) return Applied::unknown_order;
+        remove_from_ladder(rec);
+        last_update_locate_ = rec.info.locate;
         ++applied_;
         return Applied::ok;
     }
@@ -151,11 +147,21 @@ public:
         if (old == nullptr) return Applied::unknown_order;
         if (m.shares == 0) return Applied::invalid;
         if (orders_.find(m.new_ref) != nullptr) return Applied::duplicate_order;
-        const OrderInfo prev = old->info;  // drop() relocates table entries
-        drop(m.old_ref);
+        const OrderRecord previous = *old;  // erase() relocates table entries
+        const OrderInfo prev = previous.info;
+        if (m.price == prev.price && previous.level != OrderBook::kNoLevel &&
+            slot_of(prev.locate).book->resize_order(prev.side, prev.price, prev.qty, m.shares, previous.level)) {
+            orders_.erase(m.old_ref);
+            orders_.insert(m.new_ref, OrderRecord{OrderInfo{prev.locate, prev.side, m.price, m.shares}, previous.level});
+            last_update_locate_ = prev.locate;
+            ++applied_;
+            return Applied::ok;
+        }
+        drop(m.old_ref, previous);
         // The slot just freed guarantees the insert below finds room.
-        const bool on_ladder = insert_order(m.new_ref, prev.locate, prev.side, m.price, m.shares);
-        if (!on_ladder) return Applied::capacity;
+        const Applied result = insert_order(m.new_ref, prev.locate, prev.side, m.price, m.shares);
+        if (result != Applied::ok) return result;
+        last_update_locate_ = prev.locate;
         ++applied_;
         return Applied::ok;
     }
@@ -219,11 +225,19 @@ public:
 
     std::size_t live_orders() const noexcept { return orders_.size(); }
 
+    // Levels currently below the per-side caches, across every instrument.
+    std::size_t pooled_levels() const noexcept { return level_pool_.size(); }
+
+    // Instrument changed by the most recent successful order-flow message.
+    // Executions/deletes/replaces resolve it from the stored order, not the wire
+    // header. The engine can route its callback without a second order lookup.
+    Locate last_update_locate() const noexcept { return last_update_locate_; }
+
     // Order-flow messages (A, F, E, C, X, D, U) that returned Applied::ok.
     std::uint64_t applied() const noexcept { return applied_; }
 
-    // Adds, across all books, that hit a level limit (see OrderBook::overflows()).
-    // A non-zero value means some depth is missing from the ladders.
+    // Adds, across all books, refused by numeric/storage limits. A non-zero
+    // value means some quantity is missing; moving deep levels is not a failure.
     std::uint64_t overflows() const noexcept { return overflows_; }
 
     // Last execution price seen for the locate (E at the order's price, C, P); 0 if none.
@@ -276,7 +290,7 @@ private:
     OrderBook* ensure_book(Slot& slot) noexcept {
         if (slot.book == nullptr) {
             try {
-                slot.book = std::make_unique<OrderBook>(config_.max_levels_per_side);
+                slot.book = std::make_unique<OrderBook>(config_.max_levels_per_side, level_pool_);
             } catch (const std::exception&) {
                 return nullptr;
             }
@@ -288,28 +302,34 @@ private:
     // its page and book exist, and neither is ever released.
     Slot& slot_of(Locate l) noexcept { return pages_[l >> kPageBits]->slots[l & (kPageSize - 1)]; }
 
-    // Records a new order and posts it to the ladder. Requires the ref to be free
-    // and the table to have room. False if the ladder could not take it (the
-    // order is still recorded) or the book could not be created (nothing is).
-    bool insert_order(OrderRef ref, Locate loc, Side side, Price price, Qty qty) noexcept {
+    // Reserve the record with one probe, checking duplicates before capacity.
+    // Roll it back if a book cannot be created. A numeric level overflow still
+    // retains the order so its later cancel/delete is recognised.
+    Applied insert_order(OrderRef ref, Locate loc, Side side, Price price, Qty qty) noexcept {
+        const auto [record, inserted] = orders_.insert(ref, OrderRecord{});
+        if (!inserted) return record == nullptr ? Applied::capacity : Applied::duplicate_order;
         Slot* slot = slot_for(loc);
-        if (slot == nullptr) return false;
-        OrderBook* bk = ensure_book(*slot);
-        if (bk == nullptr) return false;
+        OrderBook* bk = slot == nullptr ? nullptr : ensure_book(*slot);
+        if (bk == nullptr) {
+            orders_.erase(ref);
+            return Applied::capacity;
+        }
         const std::uint64_t before = bk->overflows();
         const OrderBook::LevelId id = bk->add_order(side, price, qty);
         overflows_ += bk->overflows() - before;
-        orders_.insert(ref, OrderRecord{OrderInfo{loc, side, price, qty}, id});
-        return id != OrderBook::kNoLevel;
+        *record = OrderRecord{OrderInfo{loc, side, price, qty}, id};
+        return id != OrderBook::kNoLevel ? Applied::ok : Applied::capacity;
     }
 
     // Removes an existing order from the table and, if it is on the ladder, from its level.
-    void drop(OrderRef ref) noexcept {
-        const OrderRecord rec = *orders_.find(ref);
+    void remove_from_ladder(const OrderRecord& rec) noexcept {
         if (rec.level != OrderBook::kNoLevel) {
-            // A false result means the level was evicted since; nothing to undo.
             slot_of(rec.info.locate).book->remove_order(rec.info.side, rec.info.price, rec.info.qty, rec.level);
         }
+    }
+
+    void drop(OrderRef ref, const OrderRecord& rec) noexcept {
+        remove_from_ladder(rec);
         orders_.erase(ref);
     }
 
@@ -320,13 +340,13 @@ private:
         if (rec == nullptr) return Applied::unknown_order;
         if (shares == 0) return Applied::invalid;
         if (shares > rec->info.qty) {
-            drop(ref);
+            drop(ref, *rec);
             return Applied::invalid;
         }
         const Locate loc = rec->info.locate;
         const Price traded = trade_price != nullptr ? *trade_price : rec->info.price;
         if (shares == rec->info.qty) {
-            drop(ref);
+            drop(ref, *rec);
         } else {
             if (rec->level != OrderBook::kNoLevel) {
                 slot_of(loc).book->reduce_order(rec->info.side, rec->info.price, shares, rec->level);
@@ -334,6 +354,7 @@ private:
             rec->info.qty -= shares;
         }
         if (execution) slot_of(loc).last_trade = traded;
+        last_update_locate_ = loc;
         ++applied_;
         return Applied::ok;
     }
@@ -341,9 +362,11 @@ private:
     Config config_;
     FlatHashMap<OrderRef, OrderRecord> orders_;
     FlatHashMap<Symbol, Locate> by_symbol_;
+    detail::LevelPool level_pool_;  // declared before pages: books release their nodes first
     std::array<std::unique_ptr<Page>, kPages> pages_;  // null until a locate of the page is seen
     std::uint64_t applied_{0};
     std::uint64_t overflows_{0};
+    Locate last_update_locate_{};
 };
 
 }  // namespace optitrade::book

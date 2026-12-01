@@ -10,8 +10,8 @@
 //
 // The price range is tiny compared with the message count, so levels collide,
 // grow, shrink and empty out constantly. Separate runs shrink the order table and
-// the per-side level limit to drive the capacity and eviction paths, where the
-// reference implements the documented overflow policy in map form.
+// the per-side cache to drive the shared arena. The reference retains every
+// price in unbounded maps; cache size must never change the reconstructed book.
 
 #include <algorithm>
 #include <array>
@@ -61,7 +61,7 @@ struct RefLevel {
 
 class RefSide {
 public:
-    RefSide(bool bids, std::size_t cap) : bids_(bids), cap_(cap) {}
+    RefSide(bool bids, std::size_t) : bids_(bids) {}
 
     // Returns the incarnation the order landed on, or 0 if it was not stored.
     std::uint64_t add(Price p, Qty q) {
@@ -74,13 +74,6 @@ public:
             it->second.qty += q;
             ++it->second.orders;
             return it->second.gen;
-        }
-        if (levels_.size() >= cap_) {
-            ++overflows_;
-            if (cap_ == 0) return 0;
-            const Price worst = bids_ ? levels_.begin()->first : levels_.rbegin()->first;
-            if (bids_ ? p < worst : p > worst) return 0;
-            levels_.erase(worst);
         }
         levels_[p] = RefLevel{q, 1, next_gen_};
         return next_gen_++;
@@ -112,7 +105,6 @@ public:
 
 private:
     bool bids_;
-    std::size_t cap_;
     std::map<Price, RefLevel> levels_;
     std::uint64_t next_gen_{1};
     std::uint64_t overflows_{0};
@@ -534,7 +526,7 @@ private:
         }
         const std::optional<Level> best = b.best(s);
         if (best.has_value() != !want.empty() || (best && !(*best == b.level(s, 0)))) return fail(kind, where() + "best()");
-        if (want.size() > b.max_levels_per_side()) return fail(kind, where() + "exceeds the level limit");
+        if (b.cached_depth(s) > b.max_levels_per_side()) return fail(kind, where() + "exceeds the cache limit");
 
         // Point queries: every price of the active range plus one either side.
         std::fill(expect_.begin(), expect_.end(), std::uint64_t{0});
@@ -603,8 +595,7 @@ private:
         }
         // Recompute every tracked level from the orders alone: its quantity and order
         // count must be exactly what the live orders added to that incarnation of the
-        // level still hold. Orders on evicted levels (older incarnation) are excluded
-        // by construction. This checks the reference itself, not only the books.
+        // level still hold. Only numerically overflowing quantities are excluded. This checks the reference itself, not only the books.
         {
             std::map<std::tuple<Locate, int, std::uint64_t>, std::pair<std::uint64_t, std::uint32_t>> per_level;
             for (const auto& kv : ref_.orders()) {
@@ -733,10 +724,10 @@ OT_TEST(differential_small_symbol_table) {
     OT_CHECK(capacity > 50);
 }
 
-OT_TEST(overflow_policy_matches_the_model) {
-    // Four levels per side against a twelve-tick range: refusals, evictions, orders
-    // stranded off the ladder and price levels coming back after eviction, all the time.
-    std::uint64_t capacity = 0, overflows = 0;
+OT_TEST(pooled_depth_matches_an_unbounded_model) {
+    // Four cached levels against a twelve-tick range: deep prices must stay
+    // identical to the unbounded reference through promotions and deletes.
+    std::uint64_t capacity = 0, overflows = 0, pooled = 0;
     for (std::uint64_t seed = 201; seed <= 204; ++seed) {
         Params p;
         p.max_levels = 4;
@@ -745,18 +736,20 @@ OT_TEST(overflow_policy_matches_the_model) {
         OT_CHECK(d.run(30'000));
         capacity += hist(d, Applied::capacity);
         overflows += d.books().overflows();
+        pooled += d.books().pooled_levels();
         OT_CHECK_EQ(d.books().overflows(), d.reference().overflows());
         for (Locate l = 0; l < 5; ++l) {
             const OrderBook* b = d.books().book(l);
             if (b == nullptr) continue;
-            OT_CHECK(b->depth(B) <= 4 && b->depth(S) <= 4);
+            OT_CHECK(b->cached_depth(B) <= 4 && b->cached_depth(S) <= 4);
         }
     }
-    OT_CHECK(capacity > 3'000);
-    OT_CHECK(overflows > 3'000);
+    OT_CHECK(capacity > 0);  // numeric quantity overflow is still rejected
+    OT_CHECK(overflows > 0);
+    OT_CHECK(pooled > 0);  // the tiny caches really spill into the arena
 }
 
-OT_TEST(overflow_with_one_level_and_none) {
+OT_TEST(full_depth_with_one_cached_level_and_none) {
     for (std::size_t levels : {std::size_t{1}, std::size_t{2}, std::size_t{0}}) {
         Params p;
         p.max_levels = levels;
@@ -766,7 +759,7 @@ OT_TEST(overflow_with_one_level_and_none) {
         if (levels == 0) {
             OT_CHECK(hist(d, Applied::ok) > 0);  // deletes, executes and cancels of tracked orders still work
             for (Locate l = 0; l < 5; ++l) {
-                if (d.books().book(l) != nullptr) OT_CHECK_EQ(d.books().book(l)->depth(B), std::size_t{0});
+                if (d.books().book(l) != nullptr) OT_CHECK_EQ(d.books().book(l)->cached_depth(B), std::size_t{0});
             }
         }
     }

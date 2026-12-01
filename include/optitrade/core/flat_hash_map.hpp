@@ -102,23 +102,19 @@ public:
     }
 
     bool erase(const K& key) noexcept {
-        std::size_t hole = probe(key);
+        const std::size_t hole = probe(key);
         if (!slots_[hole].used) return false;
-        // Backward shift: walk the rest of the probe run and pull back every entry
-        // that is allowed to occupy the hole, so lookups never need tombstones.
-        for (std::size_t j = hole;;) {
-            j = (j + 1) & mask_;
-            if (!slots_[j].used) break;
-            const std::size_t k = home(slots_[j].key);
-            // An entry whose home slot lies cyclically inside (hole, j] would be
-            // unreachable if moved before its home, so it has to stay.
-            const bool stays = (hole <= j) ? (hole < k && k <= j) : (hole < k || k <= j);
-            if (stays) continue;
-            slots_[hole] = std::move(slots_[j]);
-            hole = j;
-        }
-        slots_[hole] = Slot{};
-        --size_;
+        erase_slot(hole);
+        return true;
+    }
+
+    // Removes and returns a value with one lookup. `removed` must be outside the
+    // map; an absent key leaves it untouched. Like erase(), invalidates pointers.
+    bool extract(const K& key, V& removed) noexcept(std::is_nothrow_move_assignable_v<V>) {
+        const std::size_t hole = probe(key);
+        if (!slots_[hole].used) return false;
+        removed = std::move(slots_[hole].value);
+        erase_slot(hole);
         return true;
     }
 
@@ -135,6 +131,23 @@ public:
     }
 
 private:
+    void erase_slot(std::size_t hole) noexcept {
+        // Backward shift: walk the rest of the probe run and pull back every entry
+        // that is allowed to occupy the hole, so lookups never need tombstones.
+        for (std::size_t j = hole;;) {
+            j = (j + 1) & mask_;
+            if (!slots_[j].used) break;
+            const std::size_t k = home(slots_[j].key);
+            // An entry whose home slot lies cyclically inside (hole, j] would be
+            // unreachable if moved before its home, so it has to stay.
+            const bool stays = (hole <= j) ? (hole < k && k <= j) : (hole < k || k <= j);
+            if (stays) continue;
+            slots_[hole] = std::move(slots_[j]);
+            hole = j;
+        }
+        slots_[hole] = Slot{};
+        --size_;
+    }
     struct Slot {
         K key{};
         V value{};

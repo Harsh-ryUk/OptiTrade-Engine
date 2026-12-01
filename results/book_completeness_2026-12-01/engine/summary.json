@@ -1,0 +1,404 @@
+{
+  "environment": {
+    "platform": "macOS-26.6-arm64-arm-64bit",
+    "architecture": "arm64",
+    "python": "3.9.6 (default, Oct 19 2026, 19:18:13) \n[Clang 21.0.0 (clang-2100.4.1.1)]",
+    "pinned": false,
+    "cpu": "Apple M5"
+  },
+  "arguments": {
+    "baseline": "build/perf-baseline/ot_bench",
+    "candidate": "build/completeness/ot_bench",
+    "kind": "engine",
+    "runs": "7",
+    "messages": "2000000",
+    "file": "None",
+    "max_orders": "32768",
+    "levels": "256",
+    "ahead": "0,16",
+    "out": "results/book_completeness_2026-12-01/engine"
+  },
+  "outcome_signature": [
+    [
+      "imbalance_taker",
+      2000000
+    ],
+    [
+      "microprice_maker",
+      2000000
+    ],
+    [
+      "ema_cross",
+      2000000
+    ],
+    [
+      [
+        "1930119",
+        "0",
+        "53934"
+      ],
+      [
+        "1930119",
+        "0",
+        "51530"
+      ],
+      [
+        "1930119",
+        "0",
+        "53742"
+      ]
+    ]
+  ],
+  "summary": {
+    "imbalance_taker": {
+      "baseline": {
+        "median_ns": 50.69,
+        "min_ns": 49.485,
+        "max_ns": 53.845,
+        "samples_ns": [
+          53.845,
+          49.485,
+          50.541,
+          52.592,
+          52.017,
+          50.69,
+          50.428
+        ]
+      },
+      "candidate": {
+        "median_ns": 51.111,
+        "min_ns": 50.177,
+        "max_ns": 51.68,
+        "samples_ns": [
+          50.177,
+          50.453,
+          50.611,
+          51.111,
+          51.143,
+          51.234,
+          51.68
+        ]
+      },
+      "throughput_gain_percent": -0.8236974428205257,
+      "cost_reduction_percent": -0.8305385677648491
+    },
+    "microprice_maker": {
+      "baseline": {
+        "median_ns": 46.708,
+        "min_ns": 45.533,
+        "max_ns": 47.289,
+        "samples_ns": [
+          46.635,
+          45.77,
+          45.533,
+          47.1,
+          46.708,
+          47.289,
+          46.829
+        ]
+      },
+      "candidate": {
+        "median_ns": 46.444,
+        "min_ns": 45.709,
+        "max_ns": 46.973,
+        "samples_ns": [
+          45.709,
+          45.807,
+          46.046,
+          46.444,
+          46.466,
+          46.483,
+          46.973
+        ]
+      },
+      "throughput_gain_percent": 0.5684264921195226,
+      "cost_reduction_percent": 0.5652136678941377
+    },
+    "ema_cross": {
+      "baseline": {
+        "median_ns": 42.9,
+        "min_ns": 42.557,
+        "max_ns": 43.687,
+        "samples_ns": [
+          42.557,
+          42.79,
+          42.779,
+          43.19,
+          42.9,
+          43.687,
+          43.399
+        ]
+      },
+      "candidate": {
+        "median_ns": 43.173,
+        "min_ns": 42.827,
+        "max_ns": 44.182,
+        "samples_ns": [
+          42.891,
+          42.827,
+          43.147,
+          44.182,
+          43.173,
+          43.467,
+          43.632
+        ]
+      },
+      "throughput_gain_percent": -0.6323396567299078,
+      "cost_reduction_percent": -0.6363636363636349
+    }
+  },
+  "runs": [
+    {
+      "label": "baseline",
+      "run": 1,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/baseline_1.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 53.845,
+        "microprice_maker": 46.635,
+        "ema_cross": 42.557
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 1,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/candidate_1.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 50.177,
+        "microprice_maker": 45.709,
+        "ema_cross": 42.891
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 2,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/candidate_2.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 50.453,
+        "microprice_maker": 45.807,
+        "ema_cross": 42.827
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 2,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/baseline_2.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 49.485,
+        "microprice_maker": 45.77,
+        "ema_cross": 42.79
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 3,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/baseline_3.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 50.541,
+        "microprice_maker": 45.533,
+        "ema_cross": 42.779
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 3,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/candidate_3.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 50.611,
+        "microprice_maker": 46.046,
+        "ema_cross": 43.147
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 4,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/candidate_4.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 51.111,
+        "microprice_maker": 46.444,
+        "ema_cross": 44.182
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 4,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/baseline_4.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 52.592,
+        "microprice_maker": 47.1,
+        "ema_cross": 43.19
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 5,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/baseline_5.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 52.017,
+        "microprice_maker": 46.708,
+        "ema_cross": 42.9
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 5,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/candidate_5.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 51.143,
+        "microprice_maker": 46.466,
+        "ema_cross": 43.173
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 6,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/candidate_6.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 51.234,
+        "microprice_maker": 46.483,
+        "ema_cross": 43.467
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 6,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/baseline_6.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 50.69,
+        "microprice_maker": 47.289,
+        "ema_cross": 43.687
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 7,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/baseline_7.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 50.428,
+        "microprice_maker": 46.829,
+        "ema_cross": 43.399
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 7,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_bench",
+        "--strategy",
+        "all",
+        "--messages",
+        "2000000",
+        "--csv",
+        "results/book_completeness_2026-12-01/engine/candidate_7.csv"
+      ],
+      "ns_per_message": {
+        "imbalance_taker": 51.68,
+        "microprice_maker": 46.973,
+        "ema_cross": 43.632
+      }
+    }
+  ]
+}

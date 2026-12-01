@@ -4,8 +4,8 @@
 // (fuzz_book.cpp) and the deterministic smoke test (test_book_fuzz_smoke.cpp).
 //
 // Every input is examined twice, each time against a fresh MarketBooks with tiny
-// limits (8 orders, 2 levels per side, 3 symbols) so that the capacity, eviction
-// and stranded-order paths are reached by short inputs:
+// limits (8 orders, 2 cached levels per side, 3 symbols) so that shared-level
+// storage, capacity and numeric saturation are reached by short inputs:
 //
 //  * raw: the bytes are a BinaryFILE ITCH stream, decoded straight into the books.
 //    Most random streams are noise; coverage-guided mutation is what finds the
@@ -24,7 +24,7 @@
 //    result implies, the touched order has exactly the expected fields, rejected
 //    messages changed nothing;
 //  * for the touched instrument, both ladders are strictly sorted from the best
-//    price, hold at most the level limit, contain no empty level, agree with
+//    price, hold at most one level per live order, contain no empty level, agree with
 //    best(), qty_at() and total_qty(), and crossed() agrees with the best prices;
 //  * the quantity shown on a ladder never exceeds the quantity of the live orders
 //    on that side, and the order count of a ladder never exceeds their number;
@@ -69,6 +69,7 @@ struct BookFuzzTally {
     std::uint64_t table_full{};                // adds refused because the order table was full
     std::uint64_t stranded{};                  // orders held in the table but not on a ladder
     std::uint64_t overflows{};                 // OrderBook::overflows() summed over inputs
+    std::uint64_t pooled{};                    // inputs that exercised levels below the cache
     std::uint64_t empty_ladders_after_fill{};  // a ladder that went from non-empty to empty
 };
 
@@ -157,7 +158,7 @@ public:
                     BOOK_FUZZ_CHECK(live_before == kMaxOrders && !books_.order(m.ref));
                     ++tally_.table_full;
                 } else {
-                    // Tracked, but its level did not fit on the ladder.
+                    // Tracked, but its aggregate quantity would overflow Qty.
                     BOOK_FUZZ_CHECK(live_after == live_before + 1 && same(snapshot(books_, m.ref), want));
                     ++tally_.stranded;
                 }
@@ -344,9 +345,10 @@ private:
     void verify(Locate l) noexcept {
         const OrderBook* b = books_.book(l);
         if (b == nullptr) return;
+        if (books_.pooled_levels() != 0) ++tally_.pooled;
         for (const Side side : {Side::buy, Side::sell}) {
             const std::size_t depth = b->depth(side);
-            BOOK_FUZZ_CHECK(depth <= kMaxLevels);
+            BOOK_FUZZ_CHECK(depth <= kMaxOrders);
             std::uint64_t shown = 0;
             std::uint64_t shown_orders = 0;
             for (std::size_t i = 0; i < depth; ++i) {
@@ -363,7 +365,7 @@ private:
             const std::optional<book::Level> best = b->best(side);
             BOOK_FUZZ_CHECK(best.has_value() == (depth != 0));
             if (best) BOOK_FUZZ_CHECK(*best == b->level(side, 0));
-            BOOK_FUZZ_CHECK(b->total_qty(side, kMaxLevels) ==
+            BOOK_FUZZ_CHECK(b->total_qty(side, kMaxOrders) ==
                             static_cast<Qty>(std::min<std::uint64_t>(shown, std::numeric_limits<Qty>::max())));
 
             std::uint64_t live_qty = 0;

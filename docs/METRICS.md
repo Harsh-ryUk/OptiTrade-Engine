@@ -1,5 +1,11 @@
 # Metrics
 
+> Historical snapshot at `32f5092`, before the book-completeness fix. The old full-day run
+> included 58,314 capacity refusals and could lose depth through unreported evictions; zero
+> unknown-order counters do not prove complete ladders. The current implementation retains deep
+> levels, has 671 registered cases in 39 programs, and has separate
+> [correctness and performance evidence](BOOK_COMPLETENESS.md). The full Nasdaq day has not been rerun.
+
 Every number on this page comes from a run of the code in this repository. The raw output is in
 [`results/`](../results); the command that reproduces each table is given under it. Hardware: an Apple M1 laptop
 (8 cores, 17 GB), macOS, Apple clang, Release builds, unpinned, with other programs running. Linux checks ran in a

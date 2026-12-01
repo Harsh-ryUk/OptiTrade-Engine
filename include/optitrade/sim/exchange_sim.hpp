@@ -132,8 +132,11 @@
 //
 // Report back-pressure. Reports stay queued until drained, and with a long report latency a
 // busy run can have many in flight. The reports a request can cause are bounded by the book
-// depth it can walk (Accepted, one Executed per level, a final Canceled: max_levels_per_side
-// + 2; a cancel causes one), so send() counts, for every request still queued, that worst
+// depth it can walk (Accepted, one Executed per nonempty level, a final Canceled).
+// Every fill consumes at least one share and every level has a market order, so
+// min(request shares, books.max_orders) + 2 bounds this even if the book changes
+// before arrival. The inline cache size is not a depth limit. A cancel causes one
+// report. send() counts, for every request still queued, that worst
 // case on top of the reports already queued and returns false when the total would exceed
 // the report queue. The strategy then sees an ordinary refused send, exactly as for a full
 // request queue. Reports caused by market messages (fills of resting orders) cannot be
@@ -221,7 +224,7 @@ public:
             const Request r = requests_[req_head_];
             req_head_ = (req_head_ + 1) % requests_.size();
             --queued_;
-            reserved_ -= report_cost(r.kind);
+            reserved_ -= report_cost(r);
             clock_ = std::max(clock_, r.arrival);
             switch (r.kind) {
                 case Kind::enter: on_enter(r); break;
@@ -624,14 +627,16 @@ private:
 
     // Most reports one request can cause: Accepted or Replaced, one Executed per level it
     // can walk, and a closing Canceled. A cancel causes one report.
-    std::size_t report_cost(Kind k) const noexcept {
-        return k == Kind::cancel ? 1 : cfg_.books.max_levels_per_side + 2;
+    std::size_t report_cost(const Request& r) const noexcept {
+        if (r.kind == Kind::cancel || r.shares == 0 || r.shares > kMaxOrderQty) return 1;
+        return std::min<std::size_t>(r.shares, cfg_.books.max_orders) + 2;
     }
 
     bool enqueue(Request r, Nanos now) noexcept {
         if (queued_ == requests_.size()) return false;
-        if (report_count_ + reserved_ + report_cost(r.kind) > reports_.size()) return false;  // see "Report back-pressure"
-        reserved_ += report_cost(r.kind);
+        const std::size_t cost = report_cost(r);
+        if (report_count_ + reserved_ + cost > reports_.size()) return false;  // see "Report back-pressure"
+        reserved_ += cost;
         r.arrival = saturating_add(now, cfg_.order_latency_ns);
         requests_[(req_head_ + queued_) % requests_.size()] = r;
         ++queued_;

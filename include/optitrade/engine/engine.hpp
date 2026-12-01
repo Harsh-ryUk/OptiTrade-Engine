@@ -244,27 +244,14 @@ private:
         std::is_same_v<M, itch::OrderExecutedPrice> || std::is_same_v<M, itch::OrderCancel> ||
         std::is_same_v<M, itch::OrderDelete> || std::is_same_v<M, itch::OrderReplace>;
 
-    // The instrument a message will change, read before it is applied (an execution that
-    // empties an order removes the record the locate comes from).
-    Locate target_locate(const itch::AddOrder& m) const noexcept { return m.h.locate; }
-    Locate target_locate(const itch::OrderReplace& m) const noexcept { return stored_locate(m.old_ref, m.h.locate); }
-    template <class M>
-    Locate target_locate(const M& m) const noexcept { return stored_locate(m.ref, m.h.locate); }
-
-    Locate stored_locate(OrderRef ref, Locate header) const noexcept {
-        const book::MarketBooks::OrderInfo* o = books_.order(ref);
-        return o != nullptr ? o->locate : header;  // unknown ref: the books refuse it anyway
-    }
-
     template <class M>
     void apply(const M& m, Nanos now) noexcept {
         ++stats_.itch_messages;
         if constexpr (kOrderFlow<M>) {
-            const Locate loc = target_locate(m);
             const book::Applied r = books_.on(m);
             if (r == book::Applied::ok) {
                 ++stats_.book_updates;
-                book_changed(loc, now);
+                book_changed(books_.last_update_locate(), now);
             } else if (r != book::Applied::ignored) {
                 ++stats_.book_errors;
             }

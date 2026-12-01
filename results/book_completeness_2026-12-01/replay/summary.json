@@ -1,0 +1,368 @@
+{
+  "environment": {
+    "platform": "macOS-26.6-arm64-arm-64bit",
+    "architecture": "arm64",
+    "python": "3.9.6 (default, Oct 19 2026, 19:18:13) \n[Clang 21.0.0 (clang-2100.4.1.1)]",
+    "pinned": false,
+    "cpu": "unavailable in sandbox"
+  },
+  "arguments": {
+    "baseline": "build/perf-baseline/ot_replay_bench_checked",
+    "candidate": "build/completeness/ot_replay_bench",
+    "kind": "replay",
+    "runs": "7",
+    "messages": "2000000",
+    "file": "build/perf-comparison/deep.itch",
+    "max_orders": "32768",
+    "levels": "256",
+    "ahead": "0,16",
+    "out": "results/book_completeness_2026-12-01/replay"
+  },
+  "outcome_signature": [
+    [
+      "books+pf0",
+      2016449,
+      "ced3f737eb21f5fb"
+    ],
+    [
+      "books+pf16",
+      2016449,
+      "ced3f737eb21f5fb"
+    ]
+  ],
+  "summary": {
+    "books+pf0": {
+      "baseline": {
+        "median_ns": 58.058436,
+        "min_ns": 57.741046,
+        "max_ns": 58.563635,
+        "samples_ns": [
+          58.16975,
+          57.741046,
+          58.000826,
+          58.03238,
+          58.563635,
+          58.058436,
+          58.066226
+        ]
+      },
+      "candidate": {
+        "median_ns": 42.813691,
+        "min_ns": 42.722814,
+        "max_ns": 43.004848,
+        "samples_ns": [
+          42.813691,
+          42.822866,
+          43.004848,
+          42.722814,
+          42.999125,
+          42.735625,
+          42.809332
+        ]
+      },
+      "throughput_gain_percent": 35.6071729484851,
+      "cost_reduction_percent": 26.25758813068957
+    },
+    "books+pf16": {
+      "baseline": {
+        "median_ns": 59.439453,
+        "min_ns": 59.139193,
+        "max_ns": 59.778829,
+        "samples_ns": [
+          59.297888,
+          59.139193,
+          59.230132,
+          59.472824,
+          59.778829,
+          59.699708,
+          59.439453
+        ]
+      },
+      "candidate": {
+        "median_ns": 45.230833,
+        "min_ns": 44.919166,
+        "max_ns": 45.574134,
+        "samples_ns": [
+          45.055049,
+          45.574134,
+          44.919166,
+          45.038477,
+          45.330512,
+          45.230833,
+          45.317825
+        ]
+      },
+      "throughput_gain_percent": 31.41357135739686,
+      "cost_reduction_percent": 23.904358608414523
+    }
+  },
+  "runs": [
+    {
+      "label": "baseline",
+      "run": 1,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_replay_bench_checked",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 58.16975,
+        "books+pf16": 59.297888
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 1,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_replay_bench",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 42.813691,
+        "books+pf16": 45.055049
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 2,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_replay_bench",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 42.822866,
+        "books+pf16": 45.574134
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 2,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_replay_bench_checked",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 57.741046,
+        "books+pf16": 59.139193
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 3,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_replay_bench_checked",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 58.000826,
+        "books+pf16": 59.230132
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 3,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_replay_bench",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 43.004848,
+        "books+pf16": 44.919166
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 4,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_replay_bench",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 42.722814,
+        "books+pf16": 45.038477
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 4,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_replay_bench_checked",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 58.03238,
+        "books+pf16": 59.472824
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 5,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_replay_bench_checked",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 58.563635,
+        "books+pf16": 59.778829
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 5,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_replay_bench",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 42.999125,
+        "books+pf16": 45.330512
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 6,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_replay_bench",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 42.735625,
+        "books+pf16": 45.230833
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 6,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_replay_bench_checked",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 58.058436,
+        "books+pf16": 59.699708
+      }
+    },
+    {
+      "label": "baseline",
+      "run": 7,
+      "command": [
+        "/Users/aaa/optitrade engine/build/perf-baseline/ot_replay_bench_checked",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 58.066226,
+        "books+pf16": 59.439453
+      }
+    },
+    {
+      "label": "candidate",
+      "run": 7,
+      "command": [
+        "/Users/aaa/optitrade engine/build/completeness/ot_replay_bench",
+        "--json",
+        "--max-orders",
+        "32768",
+        "--levels",
+        "256",
+        "--ahead",
+        "0,16",
+        "/Users/aaa/optitrade engine/build/perf-comparison/deep.itch"
+      ],
+      "ns_per_message": {
+        "books+pf0": 42.809332,
+        "books+pf16": 45.317825
+      }
+    }
+  ],
+  "input_sha256": "40380684710ef7e983fc099c5ce4dfb38e7ec35e95ca2d55299c14b223a94f0d"
+}

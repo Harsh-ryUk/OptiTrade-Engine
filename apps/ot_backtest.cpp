@@ -57,8 +57,8 @@ void usage(std::FILE* out) {
         "                   (default 2097152)\n"
         "  --price-band-bps N  reject orders priced more than N basis points from the mid for\n"
         "                   --capture/--itch (default 500; 0 disables)\n"
-        "  --book-levels N  price levels kept per side and instrument for --capture/--itch\n"
-        "                   (default 256)\n"
+        "  --book-levels N  price levels cached per side and instrument for --capture/--itch\n"
+        "                   (default 256; deeper levels are retained in a shared pool)\n"
         "  --session-orders N  order-table slots: orders that may be working at the same moment\n"
         "                   (default 262144). Finished orders give their slot back, so this is\n"
         "                   not a limit on the run; a full table is reported as capacity rejects\n"
@@ -128,7 +128,7 @@ struct Options {
     std::uint64_t book_orders{1u << 21};
     std::uint64_t session_orders{1u << 18};
     std::uint64_t price_band_bps{500};  // pre-trade price band for --capture/--itch; 0 disables
-    std::uint64_t book_levels{256};  // price levels kept per side and instrument for --capture/--itch
+    std::uint64_t book_levels{256};  // price levels cached per side and instrument for --capture/--itch
     bool json{false};
 };
 
@@ -149,8 +149,8 @@ replay::BacktestConfig make_config(const Options& o) {
         c.sim.books.max_symbols = std::size_t{1} << 14;
         c.engine.max_locates = std::size_t{1} << 14;
     }
-    // The strategies look at the top 5 levels. Synthetic markets stay shallow; real feeds need more
-    // room because deep or illiquid instruments spread orders over many prices.
+    // The strategies look at the top 5 levels. This sizes the contiguous cache;
+    // additional prices are retained in the preallocated shared level pool.
     c.sim.books.max_levels_per_side = o.synthetic ? 64 : static_cast<std::size_t>(o.book_levels);
     c.engine.books = c.sim.books;
     // Real feeds contain placeholder and stale quotes (pre-market spreads of tens of percent).
@@ -202,7 +202,7 @@ int run(Source& src, const Options& o, const char* title) {
     if (r.book_errors != 0) {
         std::fprintf(stderr,
                      "ot_backtest: warning: the order books refused %llu messages; they are probably too small for "
-                     "this feed (raise --book-orders or --book-levels); results are unreliable\n",
+                     "this feed or a level quantity overflowed (check --book-orders); results are unreliable\n",
                      u(r.book_errors));
     }
     if (r.itch_skipped != 0) {

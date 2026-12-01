@@ -20,7 +20,7 @@ flowchart LR
 
 ## Principles
 
-1. **No allocation on the message path.** Every table (order table, price levels, order slots, report
+1. **No allocation on the message path.** Every table (order table, shared deep-level arena, order slots, report
    queues, rings) is sized when the object is constructed. `test_engine` proves with a replaced
    `operator new` that processing messages, orders, reports and a feed gap allocates nothing. One honest
    exception: a book for an instrument is created the first time the engine sees it. Real ITCH feeds announce every
@@ -40,13 +40,34 @@ flowchart LR
 |---|---|---|
 | `core/` | Fixed-capacity building blocks | `FlatHashMap` (open addressing, backward-shift delete), `SlabPool` (32-bit handles), `SpscRing` (wait-free), xoshiro `Rng`, FNV `Digest`, byte-order helpers |
 | `itch/`, `ouch/`, `net/` | Wire formats and transport | Zero-copy decoders with handler callbacks, encoders for tests and the simulator, MoldUDP64 packets and gap tracking, POSIX UDP sockets |
-| `book/` | Order books from ITCH | One `OrderBook` per instrument: each side is a sorted array of price levels with the best price at the end, so updates near the touch move almost nothing. `MarketBooks` owns the order table, symbol directory and applies every ITCH message |
+| `book/` | Order books from ITCH | One `OrderBook` per instrument: sorted arrays cache the best levels; deeper levels live in a shared, preallocated AVL arena. All depth remains visible and promotion preserves quantities and order counts. `MarketBooks` owns the arena, order table and symbol directory |
 | `strategy/` | Trading logic | A C++20 concept (`Strategy`): `on_book_update`, `on_fill`, `on_order_update`. Three implementations: depth-imbalance taker, microprice market maker with inventory skew, EMA crossover |
 | `risk/` | Pre-trade checks and accounting | Kill switch, size, notional, per-instrument and gross position (worst case including open orders), price band against the mid, sliding-window order rate, open-order count, loss limit. Position, average cost and realised/unrealised PnL are updated from fills |
 | `oms/` | Order lifecycle | State machine (pending, live, pending cancel/replace, filled, canceled, rejected), exposure bookkeeping, duplicate and out-of-order report handling, slot reuse for finished orders |
 | `engine/` | Glue | `Engine<Strategy>` decodes, updates books, calls the strategy and routes exchange reports back. Halts on a feed gap |
 | `sim/` | Exchange simulator and synthetic market | See below |
 | `replay/` | Capture files and backtester | `run_backtest` drives engine and simulator over any record source and reports PnL plus a digest |
+
+## Full-depth storage
+
+`max_levels_per_side` sizes the contiguous cache, rather than limiting book depth.
+When a better price displaces the worst cached level, that level moves into the
+shared AVL arena; when a cached level disappears, the best deeper level moves
+back. Level ids survive these moves. `depth`, `level`, `qty_at` and `total_qty`
+include the complete ladder, even with a zero-sized cache.
+
+The arena reserves `max_orders` nodes across all instruments. Each level contains
+at least one live order, so this is sufficient for every accepted order without
+allocating on the message path. This adds fixed memory (48 bytes per arena slot
+on the tested arm64 build), rather than silently discarding depth. The cache can
+be made smaller to trade array memory for tree operations. Order-table exhaustion,
+book allocation failure and aggregate quantities beyond `Qty` remain explicit
+errors; callers must not treat a run containing them as complete.
+
+The engine obtains the changed locate from `MarketBooks` after a successful
+update, avoiding a redundant order lookup while still ignoring corrupt header
+locates. Same-price ITCH replacements resize a level in place; simulator OUCH
+replacements still lose queue priority.
 
 ## The strategy interface
 

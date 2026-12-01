@@ -937,6 +937,32 @@ OT_TEST(message_path_does_not_allocate) {
     OT_CHECK(l.eng.strategy().fills > 0);
 }
 
+OT_TEST(deep_level_spill_and_promotion_do_not_allocate) {
+    auto cfg = small_config();
+    cfg.books.max_levels_per_side = 1;
+    CountingGateway gateway;
+    engine::Engine<Quiet> eng(cfg, gateway);
+    eng.on_itch(directory(kAapl, "AAPL").view(), 1);
+    std::vector<Wire> feed;
+    for (OrderRef ref = 1; ref <= 100; ++ref)
+        feed.push_back(add(kAapl, ref, ref % 2 ? Side::buy : Side::sell, 10,
+                           ref % 2 ? kPx - Price(ref) : kPx + Price(ref)));
+    for (OrderRef ref = 100; ref > 0; --ref) feed.push_back(del(kAapl, ref));
+    const auto before = g_allocations;
+    Nanos now = 2;
+    for (const auto& msg : feed) eng.on_itch(msg.view(), now++);
+    const auto allocations = g_allocations - before;
+#ifndef OT_UNDER_SANITIZER
+    OT_CHECK_EQ(allocations, std::uint64_t{0});
+#else
+    (void)allocations;
+#endif
+    OT_CHECK_EQ(eng.stats().book_errors, std::uint64_t{0});
+    OT_CHECK_EQ(eng.books().overflows(), std::uint64_t{0});
+    OT_CHECK_EQ(eng.books().live_orders(), std::size_t{0});
+    OT_CHECK_EQ(eng.books().pooled_levels(), std::size_t{0});
+}
+
 // ---- real strategies over a simulated exchange ---------------------------------------------------
 
 struct RunResult {

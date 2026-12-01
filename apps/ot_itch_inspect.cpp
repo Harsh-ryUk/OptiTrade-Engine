@@ -50,7 +50,7 @@ void usage(std::FILE* out) {
         "  --top N          instruments to show top-of-book for (default 5)\n"
         "  --max-orders N   live-order table capacity (default 4194304); orders beyond\n"
         "                   it are reported as capacity anomalies\n"
-        "  --levels N       price levels kept per side per book (default 256)\n"
+        "  --levels N       cached levels per side (default 256; deeper levels retained)\n"
         "  --help           show this text\n"
         "\n"
         "Exit status: 0 clean, 1 unreadable or truncated file, 2 usage error.\n",

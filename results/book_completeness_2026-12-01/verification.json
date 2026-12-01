@@ -1,0 +1,238 @@
+{
+  "release": [
+    {
+      "program": "test_backtest",
+      "cases": 13,
+      "failed": 0
+    },
+    {
+      "program": "test_book_completeness",
+      "cases": 5,
+      "failed": 0
+    },
+    {
+      "program": "test_book_differential",
+      "cases": 8,
+      "failed": 0
+    },
+    {
+      "program": "test_book_fuzz_smoke",
+      "cases": 3,
+      "failed": 0
+    },
+    {
+      "program": "test_book_ladder_window",
+      "cases": 3,
+      "failed": 0
+    },
+    {
+      "program": "test_book_prefetch",
+      "cases": 2,
+      "failed": 0
+    },
+    {
+      "program": "test_capture",
+      "cases": 18,
+      "failed": 0
+    },
+    {
+      "program": "test_core_digest",
+      "cases": 13,
+      "failed": 0
+    },
+    {
+      "program": "test_core_endian",
+      "cases": 15,
+      "failed": 0
+    },
+    {
+      "program": "test_core_flat_hash_map",
+      "cases": 23,
+      "failed": 0
+    },
+    {
+      "program": "test_core_flat_hash_map_differential",
+      "cases": 10,
+      "failed": 0
+    },
+    {
+      "program": "test_core_rng",
+      "cases": 27,
+      "failed": 0
+    },
+    {
+      "program": "test_core_slab_pool",
+      "cases": 12,
+      "failed": 0
+    },
+    {
+      "program": "test_core_spsc_ring",
+      "cases": 13,
+      "failed": 0
+    },
+    {
+      "program": "test_core_types",
+      "cases": 18,
+      "failed": 0
+    },
+    {
+      "program": "test_determinism",
+      "cases": 4,
+      "failed": 0
+    },
+    {
+      "program": "test_engine",
+      "cases": 24,
+      "failed": 0
+    },
+    {
+      "program": "test_exchange_sim",
+      "cases": 37,
+      "failed": 0
+    },
+    {
+      "program": "test_itch_fuzz_smoke",
+      "cases": 3,
+      "failed": 0
+    },
+    {
+      "program": "test_itch_messages",
+      "cases": 38,
+      "failed": 0
+    },
+    {
+      "program": "test_itch_stream",
+      "cases": 16,
+      "failed": 0
+    },
+    {
+      "program": "test_market_books",
+      "cases": 35,
+      "failed": 0
+    },
+    {
+      "program": "test_mold64",
+      "cases": 42,
+      "failed": 0
+    },
+    {
+      "program": "test_mold64_fuzz_smoke",
+      "cases": 2,
+      "failed": 0
+    },
+    {
+      "program": "test_oms_model",
+      "cases": 4,
+      "failed": 0
+    },
+    {
+      "program": "test_order_book",
+      "cases": 20,
+      "failed": 0
+    },
+    {
+      "program": "test_order_manager",
+      "cases": 63,
+      "failed": 0
+    },
+    {
+      "program": "test_ouch_fuzz_smoke",
+      "cases": 2,
+      "failed": 0
+    },
+    {
+      "program": "test_ouch_messages",
+      "cases": 34,
+      "failed": 0
+    },
+    {
+      "program": "test_ouch_stream",
+      "cases": 15,
+      "failed": 0
+    },
+    {
+      "program": "test_replay_bench",
+      "cases": 3,
+      "failed": 0
+    },
+    {
+      "program": "test_risk_engine",
+      "cases": 49,
+      "failed": 0
+    },
+    {
+      "program": "test_strategy_determinism",
+      "cases": 3,
+      "failed": 0
+    },
+    {
+      "program": "test_strategy_ema_cross",
+      "cases": 14,
+      "failed": 0
+    },
+    {
+      "program": "test_strategy_imbalance_taker",
+      "cases": 18,
+      "failed": 0
+    },
+    {
+      "program": "test_strategy_microprice_maker",
+      "cases": 17,
+      "failed": 0
+    },
+    {
+      "program": "test_synthetic_market",
+      "cases": 13,
+      "failed": 0
+    },
+    {
+      "program": "test_udp_loopback",
+      "cases": 25,
+      "failed": 0
+    },
+    {
+      "program": "test_udp_pipeline",
+      "cases": 7,
+      "failed": 0
+    }
+  ],
+  "asan_ubsan": [
+    {
+      "program": "test_book_completeness",
+      "cases": 5,
+      "failed": 0
+    },
+    {
+      "program": "test_book_differential",
+      "cases": 8,
+      "failed": 0
+    },
+    {
+      "program": "test_core_flat_hash_map_differential",
+      "cases": 10,
+      "failed": 0
+    },
+    {
+      "program": "test_engine",
+      "cases": 24,
+      "failed": 0
+    },
+    {
+      "program": "test_exchange_sim",
+      "cases": 37,
+      "failed": 0
+    },
+    {
+      "program": "test_replay_bench",
+      "cases": 3,
+      "failed": 0
+    },
+    {
+      "program": "test_book_fuzz_smoke",
+      "cases": 3,
+      "failed": 0
+    }
+  ],
+  "allocation_checks": "Release test_engine; allocation overrides intentionally disabled under sanitizers",
+  "libfuzzer": "Local runtime unavailable; deterministic book fuzz smoke passed under ASan/UBSan"
+}

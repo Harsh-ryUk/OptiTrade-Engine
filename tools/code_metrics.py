@@ -18,7 +18,7 @@ TEST_MODULE = [
     (r"test_order_book|test_market_books|test_book_", "book"),
     (r"test_order_manager|test_oms_", "oms"), (r"test_strategy_", "strategy"),
     (r"test_exchange_sim|test_synthetic_market", "sim"), (r"test_capture", "replay"),
-    (r"test_backtest|test_determinism", "replay"), (r"test_engine", "engine"),
+    (r"test_backtest|test_determinism|test_replay_bench", "replay"), (r"test_engine", "engine"),
     (r"test_udp_pipeline", "net"),
 ]
 ORDER = ["core", "itch", "ouch", "net", "book", "risk", "oms", "strategy", "sim", "replay", "engine"]

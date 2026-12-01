@@ -20,6 +20,7 @@ dependency-free harness).
 | Differential tests | `test_book_differential`, `test_core_flat_hash_map_differential` | Fast data structures compared after *every* operation with a naive `std::map` / `std::unordered_map` model over hundreds of thousands of random operations, including invalid ones |
 | Model-based tests | `test_oms_model` | A naive exchange that produces legal and illegal report sequences (races, duplicates, reordering, forged tokens); invariants such as "risk exposure equals the sum of open quantities" are checked after every step |
 | Differential tests (ladder) | `test_book_ladder_window` | Books with hundreds of levels and operations at every distance from the best price, compared with a `std::map` reference after every operation; also depths around the search-window boundary |
+| Full-depth regressions | `test_book_completeness`, `test_replay_bench` | Cache sizes 0/1/4/32 agree with an unbounded map; deep quantities survive replacement, promotion and deletion; replay digests agree across cache/prefetch settings |
 | Hint tests | `test_book_prefetch` | Cache hints never change results and accept any bytes |
 | Property tests | `test_synthetic_market`, `test_strategy_*` | Generated markets never cross or reference unknown orders; strategies never emit invalid orders and are deterministic |
 | Fuzz smoke tests | `test_*_fuzz_smoke` | The libFuzzer property bodies run on every ctest with deterministic pseudo-random and mutated input |
@@ -61,8 +62,7 @@ The decoder, books, engine and simulator were run on Nasdaq's public ITCH 5.0 sa
 * The run exposed three defects that synthetic data hid, now fixed with a regression test: placeholder quotes
   (extremely wide or stale bid/ask pairs in thin pre-market books) gave meaningless mid prices, a final re-marking pass
   valued a $41 position at about $100 000, and real feeds need a price band with a mandatory reference price.
-* The price-level cap is a deliberate memory trade-off; at 1 024 levels per side 0.02 % of messages are refused (the
-  backtester reports it).
+* The historical run used lossy bounded ladders: 58,314 messages were refused and successful evictions could also hide depth. The current shared arena removes that per-side cap. Regression tests cover complete ladders, but the full real-day file must be rerun before updating its results.
 
 ## What is not covered
 

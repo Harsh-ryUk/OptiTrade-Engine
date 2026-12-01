@@ -67,12 +67,13 @@ std::vector<Rep> take(sim::ExchangeSim& s, Nanos now = kAll) {
     return reps;
 }
 
-sim::SimConfig make_config(Nanos order_latency, Nanos report_latency, std::size_t max_orders) {
+sim::SimConfig make_config(Nanos order_latency, Nanos report_latency, std::size_t max_orders,
+                          std::size_t book_orders = 1u << 14) {
     sim::SimConfig c;
     c.order_latency_ns = order_latency;
     c.report_latency_ns = report_latency;
     c.max_orders = max_orders;
-    c.books.max_orders = 1u << 14;
+    c.books.max_orders = book_orders;
     c.books.max_levels_per_side = 32;
     c.books.max_symbols = 16;
     return c;
@@ -97,8 +98,8 @@ struct Rig {
     sim::ExchangeSim sim;
     Nanos order_latency;
 
-    explicit Rig(Nanos ol = 0, Nanos rl = 0, std::size_t max_orders = 64)
-        : sim(make_config(ol, rl, max_orders)), order_latency(ol) {
+    explicit Rig(Nanos ol = 0, Nanos rl = 0, std::size_t max_orders = 64, std::size_t book_orders = 1u << 14)
+        : sim(make_config(ol, rl, max_orders, book_orders)), order_latency(ol) {
         directory(kAapl, "AAPL");
         directory(kMsft, "MSFT");
     }
@@ -876,7 +877,7 @@ OT_TEST(full_queues_refuse_or_reject_instead_of_growing) {
 // Reports caused by market messages cannot be foreseen when an order is sent, so if they fill
 // the report queue the extra reports are dropped and counted, never queued beyond the limit.
 OT_TEST(report_queue_overflow_from_market_fills_is_counted_not_grown) {
-    Rig rig(0, 0, 4);  // report queue holds max(1024, 4 x 4) = 1024
+    Rig rig(0, 0, 4, 32);  // 32 possible market levels; report queue holds 1024
     rig.add(1, Side::buy, 100'000, kP100, 1);
     OT_CHECK(rig.submit(enter(1, Side::buy, 100'000, kP100), 2));  // Accepted: report 1
     rig.exec(1, 100'000, 3);                                       // the queue ahead of us is gone
@@ -892,7 +893,8 @@ OT_TEST(report_queue_overflow_from_market_fills_is_counted_not_grown) {
 // together with a long report latency cannot silently lose reports to requests.
 OT_TEST(send_refuses_when_the_reports_it_could_cause_might_overflow) {
     sim::SimConfig c = make_config(0, 1'000'000'000, 8);
-    c.books.max_levels_per_side = 256;  // a walk may report 256 fills: cost 258 of 1024
+    c.books.max_orders = 256;  // at most 256 market levels: cost 258 of 1024
+    c.books.max_levels_per_side = 1;  // most fills must walk the shared pool
     sim::ExchangeSim s(c);
     auto feed = [&](const auto& m, Nanos ts) {
         std::array<std::byte, 64> b{};

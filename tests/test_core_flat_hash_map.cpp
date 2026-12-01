@@ -74,6 +74,24 @@ OT_TEST(duplicate_insert_returns_existing_and_keeps_value) {
     OT_CHECK_EQ(m.size(), std::size_t{1});
 }
 
+OT_TEST(extraction_preserves_values_and_repairs_a_wrapping_probe_run) {
+    FlatHashMap<std::uint64_t, int, IdentityHash> m(4);  // 8 slots
+    for (const std::uint64_t k : {7, 15, 23, 31}) OT_CHECK(m.insert(k, static_cast<int>(k * 10)).second);
+    int removed = -1;
+    OT_CHECK(!m.extract(99, removed));
+    OT_CHECK_EQ(removed, -1);
+    for (const std::uint64_t k : {15, 7, 31, 23}) {
+        OT_CHECK(m.extract(k, removed));
+        OT_CHECK_EQ(removed, static_cast<int>(k * 10));
+        OT_CHECK(m.find(k) == nullptr);
+        m.for_each([&](std::uint64_t key, int value) { OT_CHECK_EQ(value, static_cast<int>(key * 10)); });
+    }
+    OT_CHECK(m.empty());
+    OT_CHECK(m.insert(0, 42).second);
+    OT_CHECK(m.extract(0, removed));
+    OT_CHECK_EQ(removed, 42);
+}
+
 OT_TEST(values_are_writable_through_returned_pointers) {
     FlatHashMap<std::uint64_t, int> m(4);
     *m.insert(1, 10).first += 5;

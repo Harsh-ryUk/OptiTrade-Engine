@@ -422,50 +422,50 @@ OT_TEST(a_full_order_table_refuses_adds_until_room_appears) {
     OT_CHECK_EQ(mb.on(add(1, 4, B, 1, 103)), Applied::ok);
 }
 
-OT_TEST(level_overflow_keeps_orders_tracked_and_totals_consistent) {
+OT_TEST(deep_levels_remain_visible_and_totals_stay_consistent) {
     MarketBooks mb(small(64, /*levels=*/2));
     OT_CHECK_EQ(mb.on(add(1, 1, B, 10, 20)), Applied::ok);
     OT_CHECK_EQ(mb.on(add(1, 2, B, 20, 30)), Applied::ok);
-    // Worse than the worst tracked level: not on the ladder, but the order is live.
-    OT_CHECK_EQ(mb.on(add(1, 3, B, 99, 10)), Applied::capacity);
+    // Worse than the cached window: retained in the shared pool and full ladder.
+    OT_CHECK_EQ(mb.on(add(1, 3, B, 99, 10)), Applied::ok);
     OT_CHECK_EQ(mb.live_orders(), std::size_t{3});
     OT_CHECK(mb.order(3) != nullptr);
-    OT_CHECK(ladder(mb, 1, B) == (Ladder{{30, 20, 1}, {20, 10, 1}}));
-    OT_CHECK_EQ(mb.overflows(), std::uint64_t{1});
+    OT_CHECK(ladder(mb, 1, B) == (Ladder{{30, 20, 1}, {20, 10, 1}, {10, 99, 1}}));
+    OT_CHECK_EQ(mb.overflows(), std::uint64_t{0});
 
-    // Its execution and delete are recognised and must not disturb the ladder.
+    // Its execution and delete update the deep level without disturbing the cache.
     OT_CHECK_EQ(mb.on(exec(3, 9)), Applied::ok);
     OT_CHECK_EQ(mb.order(3)->qty, Qty{90});
-    OT_CHECK(ladder(mb, 1, B) == (Ladder{{30, 20, 1}, {20, 10, 1}}));
+    OT_CHECK(ladder(mb, 1, B) == (Ladder{{30, 20, 1}, {20, 10, 1}, {10, 90, 1}}));
     OT_CHECK_EQ(mb.on(del(3)), Applied::ok);
     OT_CHECK(ladder(mb, 1, B) == (Ladder{{30, 20, 1}, {20, 10, 1}}));
 
-    // A better price evicts the worst level (20); order 1 lives on, off the ladder.
+    // A better price demotes level 20 into the pool without losing its orders.
     OT_CHECK_EQ(mb.on(add(1, 4, B, 5, 40)), Applied::ok);
-    OT_CHECK(ladder(mb, 1, B) == (Ladder{{40, 5, 1}, {30, 20, 1}}));
+    OT_CHECK(ladder(mb, 1, B) == (Ladder{{40, 5, 1}, {30, 20, 1}, {20, 10, 1}}));
     OT_CHECK(mb.order(1) != nullptr);
-    OT_CHECK_EQ(mb.overflows(), std::uint64_t{2});  // the refusal of order 3 and the eviction by order 4
+    OT_CHECK_EQ(mb.overflows(), std::uint64_t{0});
 }
 
-OT_TEST(an_evicted_levels_orders_cannot_corrupt_a_recreated_level) {
+OT_TEST(pooled_orders_rejoin_the_cached_level_without_losing_quantity) {
     MarketBooks mb(small(64, /*levels=*/2));
-    mb.on(add(1, 1, B, 10, 20));   // will be evicted
+    mb.on(add(1, 1, B, 10, 20));   // will move into the pool
     mb.on(add(1, 2, B, 20, 30));
-    mb.on(add(1, 3, B, 5, 40));    // evicts the level at 20
-    OT_CHECK(ladder(mb, 1, B) == (Ladder{{40, 5, 1}, {30, 20, 1}}));
+    mb.on(add(1, 3, B, 5, 40));    // demotes level 20 into the pool
+    OT_CHECK(ladder(mb, 1, B) == (Ladder{{40, 5, 1}, {30, 20, 1}, {20, 10, 1}}));
     OT_CHECK_EQ(mb.on(del(3)), Applied::ok);   // free a slot on the ladder
     OT_CHECK_EQ(mb.on(del(2)), Applied::ok);
-    OT_CHECK_EQ(mb.book(1)->depth(B), std::size_t{0});
+    OT_CHECK_EQ(mb.book(1)->depth(B), std::size_t{1});
 
-    // Price 20 comes back as a brand new level while order 1 still exists.
+    // A later order at price 20 joins the original, promoted level.
     OT_CHECK_EQ(mb.on(add(1, 4, B, 7, 20)), Applied::ok);
-    OT_CHECK(ladder(mb, 1, B) == (Ladder{{20, 7, 1}}));
+    OT_CHECK(ladder(mb, 1, B) == (Ladder{{20, 17, 2}}));
 
-    // The ghost is reduced, cancelled and deleted; the new level must not feel it.
+    // Both orders share the level; each reduction must leave the other order intact.
     OT_CHECK_EQ(mb.on(exec(1, 4)), Applied::ok);
-    OT_CHECK(ladder(mb, 1, B) == (Ladder{{20, 7, 1}}));
+    OT_CHECK(ladder(mb, 1, B) == (Ladder{{20, 13, 2}}));
     OT_CHECK_EQ(mb.on(cancel(1, 2)), Applied::ok);
-    OT_CHECK(ladder(mb, 1, B) == (Ladder{{20, 7, 1}}));
+    OT_CHECK(ladder(mb, 1, B) == (Ladder{{20, 11, 2}}));
     OT_CHECK_EQ(mb.order(1)->qty, Qty{4});
     OT_CHECK_EQ(mb.on(del(1)), Applied::ok);
     OT_CHECK(ladder(mb, 1, B) == (Ladder{{20, 7, 1}}));
@@ -476,14 +476,14 @@ OT_TEST(an_evicted_levels_orders_cannot_corrupt_a_recreated_level) {
     OT_CHECK_EQ(mb.live_orders(), std::size_t{0});
 }
 
-OT_TEST(replacing_an_off_ladder_order_can_bring_it_back_on) {
+OT_TEST(replacing_a_deep_order_moves_it_between_pool_and_cache) {
     MarketBooks mb(small(64, /*levels=*/1));
     mb.on(add(1, 1, S, 10, 50));                                   // the only tracked ask level
-    OT_CHECK_EQ(mb.on(add(1, 2, S, 10, 60)), Applied::capacity);   // worse: off the ladder
-    OT_CHECK_EQ(mb.on(repl(2, 3, 8, 40)), Applied::ok);            // better than 50: evicts it
-    OT_CHECK(ladder(mb, 1, S) == (Ladder{{40, 8, 1}}));
-    OT_CHECK_EQ(mb.on(repl(1, 4, 6, 70)), Applied::capacity);      // order 1 was evicted; 70 is worse than 40
-    OT_CHECK(ladder(mb, 1, S) == (Ladder{{40, 8, 1}}));
+    OT_CHECK_EQ(mb.on(add(1, 2, S, 10, 60)), Applied::ok);   // worse: stored in the pool
+    OT_CHECK_EQ(mb.on(repl(2, 3, 8, 40)), Applied::ok);            // better than 50: demotes it
+    OT_CHECK(ladder(mb, 1, S) == (Ladder{{40, 8, 1}, {50, 10, 1}}));
+    OT_CHECK_EQ(mb.on(repl(1, 4, 6, 70)), Applied::ok);      // 70 remains in the pool below 40
+    OT_CHECK(ladder(mb, 1, S) == (Ladder{{40, 8, 1}, {70, 6, 1}}));
     OT_CHECK(mb.order(4) != nullptr);
     OT_CHECK(mb.order(1) == nullptr);
 }
@@ -523,11 +523,12 @@ OT_TEST(book_allocation_failure_is_reported_not_thrown) {
     OT_CHECK(mb.symbol(1).empty());
 }
 
-OT_TEST(zero_level_capacity_tracks_orders_but_shows_no_depth) {
+OT_TEST(zero_inline_cache_keeps_all_depth_in_the_pool) {
     MarketBooks mb(small(16, 0));
-    OT_CHECK_EQ(mb.on(add(1, 1, B, 10, 100)), Applied::capacity);
+    OT_CHECK_EQ(mb.on(add(1, 1, B, 10, 100)), Applied::ok);
     OT_CHECK_EQ(mb.live_orders(), std::size_t{1});
-    OT_CHECK_EQ(mb.book(1)->depth(B), std::size_t{0});
+    OT_CHECK_EQ(mb.book(1)->depth(B), std::size_t{1});
+    OT_CHECK_EQ(mb.book(1)->cached_depth(B), std::size_t{0});
     OT_CHECK_EQ(mb.on(exec(1, 10)), Applied::ok);
     OT_CHECK_EQ(mb.live_orders(), std::size_t{0});
 }

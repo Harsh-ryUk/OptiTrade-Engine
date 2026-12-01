@@ -3,7 +3,7 @@
 [![CI](https://github.com/Harsh-ryUk/OptiTrade-Engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Harsh-ryUk/OptiTrade-Engine/actions/workflows/ci.yml)
 ![C++20](https://img.shields.io/badge/C%2B%2B-20-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
-![Tests](https://img.shields.io/badge/tests-661%20cases-brightgreen)
+![Tests](https://img.shields.io/badge/tests-671%20cases-brightgreen)
 ![Real data](https://img.shields.io/badge/real%20Nasdaq%20data-268.7M%20messages-blue)
 ![Replay](https://img.shields.io/badge/feed%20replay-5.2M%20msg%2Fs-blue)
 
@@ -18,7 +18,7 @@ capture/replay and a backtester let you test everything without a market connect
   proves message processing allocates nothing ([design](docs/DESIGN.md)).
 * **Deterministic.** Integer arithmetic only. A full backtest produces the same digest on macOS (Apple clang),
   Linux gcc and Linux clang, and the repository tests that.
-* **Heavily verified.** 661 test cases in 37 programs, differential and model-based tests, 4 fuzz targets,
+* **Heavily verified.** 671 test cases in 39 programs, differential and model-based tests, 4 fuzz targets,
   ASan/UBSan/TSan ([testing](docs/TESTING.md)).
 * **Header-only, no dependencies** beyond the C++ standard library and POSIX sockets.
 
@@ -31,11 +31,15 @@ capture/replay and a backtester let you test everything without a market connect
 | **Feed replay** | **5.2 M messages/s** over the whole day with disk reads, **6.8 M/s** in memory |
 | **Engine processing** | **70 to 82 ns** per message (book update, strategy, risk, order) |
 | **Whole-day backtest** | 208 to 254 s per strategy through the full pipeline, 3 to 3.5 GB |
-| **Tests** | **661 test cases**, 37 programs; 21.7 k lines of tests for 7.2 k lines of code |
+| **Tests** | **671 test cases**, 39 programs; unit, differential, model-based and concurrency checks |
 | **Verification** | 8 CI jobs: gcc, clang, macOS, ASan+UBSan, TSan, fuzzing, cross-compiler determinism |
 | **Defects fixed** | 12 found by independent review and real data, each with a regression test |
 
-Every table, the command that reproduces it and what is **not** measured: [docs/METRICS.md](docs/METRICS.md).
+The M1 and full-day figures are historical measurements from before the lossless-depth fix.
+The current implementation retains deep levels in a shared arena; the full Nasdaq day has not yet been rerun.
+See [the current completeness and performance results](docs/BOOK_COMPLETENESS.md).
+
+Every historical table, the command that reproduces it and what is **not** measured: [docs/METRICS.md](docs/METRICS.md).
 
 ## Quick start
 
@@ -154,8 +158,7 @@ The tools were run on Nasdaq's public sample file for 30 December 2019 (`1230201
 * Running on real data found and fixed three problems that the synthetic market could not show: quotes at
   placeholder prices were used as a reference price, the backtester re-marked positions against such
   quotes at the end of the run, and the backtester ran without a price band, so strategies traded at those quotes.
-* 58 314 of the 268.7 M messages (0.02 %) exceeded the configured limit of 1 024 price levels per side and were
-  refused by the books; the backtester warns about this.
+* This historical run refused 58,314 messages (0.02 %) at the old 1,024-level cap; successful level evictions could also hide depth. The current implementation replaces this cap with lossless shared storage. Updated full-day results are pending a rerun.
 
 | Strategy (real data, full day) | Orders | Shares traded | Total PnL |
 |---|---:|---:|---:|

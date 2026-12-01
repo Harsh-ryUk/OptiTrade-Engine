@@ -1,0 +1,7 @@
+strategy,pass,metric,count,mean_ns,p50_ns,p90_ns,p99_ns,p999_ns,p9999_ns,max_ns,msgs_per_s
+imbalance_taker,closed,service,2000000,44.439,42.000,83.000,167.000,250.000,1375.000,31917.000,
+imbalance_taker,throughput,ns_per_msg,2000000,52.592,,,,,,,19014298.8
+microprice_maker,closed,service,2000000,38.365,42.000,42.000,167.000,209.000,292.000,20584.000,
+microprice_maker,throughput,ns_per_msg,2000000,47.100,,,,,,,21231478.9
+ema_cross,closed,service,2000000,35.481,42.000,42.000,125.000,167.000,250.000,17292.000,
+ema_cross,throughput,ns_per_msg,2000000,43.190,,,,,,,23153362.7

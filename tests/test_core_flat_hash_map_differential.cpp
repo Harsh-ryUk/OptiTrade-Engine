@@ -130,7 +130,14 @@ void run_differential(const char* label, std::uint64_t seed, std::size_t max_ele
                 ref.emplace(key, val);
             }
         } else if (dice < ph.insert_pct + ph.erase_pct) {
-            const bool erased = map.erase(key);
+            Payload removed{123, 456};
+            const auto it = ref.find(key);
+            const bool extract = (op & 1) != 0;
+            const bool erased = extract ? map.extract(key, removed) : map.erase(key);
+            if (extract) {
+                if (it != ref.end()) DIFF_REQUIRE(removed == it->second, "extracted value");
+                else DIFF_REQUIRE((removed == Payload{123, 456}), "absent extraction changes output");
+            }
             DIFF_REQUIRE(erased == (ref.erase(key) == 1), "erase result");
         } else {
             const Payload* p = map.find(key);
